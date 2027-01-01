@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2027-01-01T15Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2027-01-01T15Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-40a95a1e1b98"><code>40a95a1e1b98</code></a> build: Check required job results</h3>
+<p>Owned by the repository. Root cause (unknown): The 'Check required job results' step is only the CI aggregator: it failed because the reusable `e2e` job reported failure in a merge_group run. The probable underlying failure is the 'Transfer CSV' e2e case (cluster 8d65a1503eef), but the available log does not show why that case failed, so the underlying defect is unknown.</p>
+
+
+
+<p>Proposed change: No code change can be justified from this evidence, and the aggregator is working as intended. Get the 'Transfer CSV' job log of run 53157492697 (the failing setup step or verify case above the `df -h` group) and its uploaded `test-logs-Transfer CSV` artifact, which includes the collected data-node directories. Then diagnose that case. Also identify the merge-group head commit, since it may conta…</p>
+</section>
+</body></html>
