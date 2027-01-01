@@ -1,25 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>CI failures apache/skywalking-banyandb 2027-01-01</title></head><body>
 <h1>CI failures of apache/skywalking-banyandb, 2027-01-01 (UTC)</h1>
-<h2>Scans of the day</h2><ul><li><code>2027-01-01T00Z</code> ci-failure-scan 2027-01-01T00Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T01Z</code> ci-failure-scan 2027-01-01T01Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T02Z</code> ci-failure-scan 2027-01-01T02Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T03Z</code> ci-failure-scan 2027-01-01T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 0 new, 1 recurring)</li><li><code>2027-01-01T04Z</code> ci-failure-scan 2027-01-01T04Z: quiet, 2 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T05Z</code> ci-failure-scan 2027-01-01T05Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T06Z</code> ci-failure-scan 2027-01-01T06Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T07Z</code> ci-failure-scan 2027-01-01T07Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring) (this scan; <a href="analysis-2027-01-01t07z.html">analysis</a>)</li></ul>
-<h2>This scan: 2027-01-01T07Z</h2>
-<ul><li>5 failing run(s) listed last updated before the window were not read for jobs</li></ul>
-<h2>Analysis</h2>
-<section>
-<h3><a href="#c-0eca559f2c77"><code>0eca559f2c77</code></a> build: Run plugin-sidecar ship gate</h3>
-<p>Owned by the repository. Root cause (unknown): The ship gate appears to have failed while `kind create cluster` was running kubeadm, before any BanyanDB pod was exercised. Why kubeadm failed is unknown, because the excerpt cuts off its error message; nothing seen shows a BanyanDB code or plugin defect, and &quot;Cleaning up orphan processes&quot; is only the job's last log line.</p>
+<h2>Scans of the day</h2><ul><li><code>2027-01-01T00Z</code> ci-failure-scan 2027-01-01T00Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T01Z</code> ci-failure-scan 2027-01-01T01Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T02Z</code> ci-failure-scan 2027-01-01T02Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T03Z</code> ci-failure-scan 2027-01-01T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 0 new, 1 recurring)</li><li><code>2027-01-01T04Z</code> ci-failure-scan 2027-01-01T04Z: quiet, 2 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T05Z</code> ci-failure-scan 2027-01-01T05Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T06Z</code> ci-failure-scan 2027-01-01T06Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T07Z</code> ci-failure-scan 2027-01-01T07Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-01T08Z</code> ci-failure-scan 2027-01-01T08Z: quiet, 6 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T09Z</code> ci-failure-scan 2027-01-01T09Z: quiet, 6 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T10Z</code> ci-failure-scan 2027-01-01T10Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T11Z</code> ci-failure-scan 2027-01-01T11Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T12Z</code> ci-failure-scan 2027-01-01T12Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T13Z</code> ci-failure-scan 2027-01-01T13Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T14Z</code> ci-failure-scan 2027-01-01T14Z: quiet, 4 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-01T15Z</code> ci-failure-scan 2027-01-01T15Z: 2 failed job(s) in 2 cluster(s) (2 repository, 0 author-owned, 2 new, 0 recurring) (this scan)</li></ul>
+<h2>This scan: 2027-01-01T15Z</h2>
+<ul><li>4 failing run(s) listed last updated before the window were not read for jobs</li></ul>
 
-
-
-<p>Proposed change: First read the full job log for the kubeadm error above the stack trace. To make a recurrence diagnosable, have test/plugin-sidecar/run.sh create the cluster with `--retain`, run `kind export logs` on failure before deleting the cluster, and upload that directory as a workflow artifact. A single retry of cluster creation (delete, then create again) would be reasonable if the exported logs show a …</p>
-</section>
-<section id="c-0eca559f2c77"><h3><code>0eca559f2c77</code> build: Run plugin-sidecar ship gate</h3>
+<section id="c-40a95a1e1b98"><h3><code>40a95a1e1b98</code> build: Check required job results</h3>
+<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
+<p>Signature: <code>Required checks did not pass: e2e</code></p>
+<pre>##[error]Required checks did not pass: e2e
+##[error]Process completed with exit code 1.
+Cleaning up orphan processes</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53157492697/job/164624961217">Continuous Integration (run 53157492697, attempt 1)</a></li></ul></section>
+<section id="c-8d65a1503eef"><h3><code>8d65a1503eef</code> build: Transfer CSV</h3>
 <p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
 <p>Signature: <code>Cleaning up orphan processes</code></p>
-<pre>##[error]Process completed with exit code 2.
-Post job cleanup.
-##[start-action display=Set up Docker Buildx;id=__752f795c-1719-42d1-b1e7-5760c92cec42.__docker_setup-buildx-action]
-Post job cleanup.
-##[group]Removing builder</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53106782283/job/164451626374">plugin-sidecar-kind (amd64, ubuntu-24.04) (run 53106782283, attempt 1)</a></li></ul></section>
+<pre>##[error]Process completed with exit code 1.
+##[end-action id=__apache_skywalking-infra-e2e.__run_3;outcome=failure;conclusion=failure;duration_ms=721163]
+##[group]Run df -h
+df -h
+du -sh .</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53157492697/job/164611875400">E2E Tests / Transfer CSV (run 53157492697, attempt 1)</a></li></ul></section>
 </body></html>
