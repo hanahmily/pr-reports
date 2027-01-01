@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2027-01-01T17Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2027-01-01T17Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-218696537890"><code>218696537890</code></a> test: TestDirectCopyRepeatedHour</h3>
+<p>Owned by the repository. Root cause (likely): Most likely TestDirectCopyRepeatedHour overwrites the process-global time.Local without synchronisation while goroutines in the same race-enabled measure test binary can still read it. The test is not at the base head and exists only on unmerged commits (c130effc3, 330e42737: banyand/measure/migration_hour_alignment_test.go). The log excerpt omits the conflicting access pair, so this is not shown.</p>
+
+
+
+<p>Proposed change: On the branch that adds the test, stop mutating time.Local inside the shared test binary. Either let the segment-name format and parse helpers take an explicit *time.Location and pass Europe/Berlin to them, or run the time-zone-dependent case in a subprocess with TZ set. The other new hour-alignment tests on that branch that assign time.Local (in banyand/measure, banyand/stream and banyand/intern…</p>
+</section>
+</body></html>
