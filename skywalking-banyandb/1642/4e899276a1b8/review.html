@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>apache/skywalking-banyandb#1642: add Measure QL math scalar functions</title><style>
+:root{--ink:#1d2733;--muted:#5b6b7b;--line:#d9e0e7;--bg:#f6f8fa;--card:#fff;--ok:#2e8b57;--okbg:#e6f4ec;--warn:#b27300;--warnbg:#fdf1d8;--bad:#b3261e;--badbg:#fbe4e2;--greybg:#eceff1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h1 .title{font-weight:500}
+h2{font-size:18px;margin:0;display:inline}h3{font-size:15px;margin:14px 0 6px;display:inline-block}h4{font-size:14px;margin:12px 0 4px}h5{font-size:13px;margin:8px 0 2px}
+p{margin:6px 0}code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;padding:1px 4px;border-radius:3px}
+a{color:#0b5cad}q{color:#33414f}
+.sub,.muted{color:var(--muted)}.sub{margin:0 0 12px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+.card .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.card .value{font-size:15px;font-weight:600}
+.card.ok{border-color:var(--ok)}.card.warn{border-color:var(--warn)}.card.bad{border-color:var(--bad)}.card.grey{border-color:#90a4ae}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:0}
+details.sec>summary{padding:10px 14px;cursor:pointer}details.sec>.body{padding:0 14px 12px}
+details.group{border-top:1px solid var(--line);margin-top:6px}details.group>summary{padding:6px 0;cursor:pointer}
+details.qa{border:1px solid var(--line);border-radius:6px;margin:6px 0;background:#fcfdfe}details.qa>summary{padding:6px 10px;cursor:pointer}details.qa>.body{padding:0 12px 8px}
+details.steps{margin:4px 0}details.steps>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--greybg);color:#37474f;vertical-align:1px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.item{border:1px solid var(--line);border-radius:8px;padding:6px 12px 10px;margin:10px 0;background:#fcfdfe}
+.rid{display:inline-block;background:#e3ecf5;color:#1f4f82;border-radius:4px;padding:0 6px;font-weight:700}
+.cites{font-size:13px}.removed{color:var(--bad);font-size:13px}
+.state{border-top:1px dashed var(--line);margin-top:8px;padding-top:2px}
+.scroll{overflow-x:auto}svg{max-width:100%;height:auto}svg.dd{max-width:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f3f6}
+td.ok{background:var(--okbg)}td.bad{background:var(--badbg)}td.warn{background:var(--warnbg)}td.grey{background:var(--greybg);color:var(--muted)}
+.bar{height:8px;background:#e1e6ea;border-radius:4px;margin-top:4px;min-width:100px}.bar .fill{height:8px;background:#3f86c9;border-radius:4px}
+pre{background:#eef1f4;border:1px solid var(--line);border-radius:6px;padding:8px 12px;overflow-x:auto}pre code{background:none;padding:0}
+ul.plain{margin:4px 0;padding-left:20px}ol.trace{padding-left:22px}.lead{font-size:16px}.qgroup{margin:10px 0}.q{font-weight:600}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0}.verdict .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:6px}
+table.scope{width:auto;min-width:420px}table.scope th{text-align:left;font-weight:600;background:#f6f8fa}table.scope tr.total th,table.scope tr.total td{border-top:2px solid var(--line);font-weight:600}
+.feature{border-top:1px dashed var(--line);margin-top:10px;padding-top:2px}.feature:first-child{border-top:0;margin-top:0}
+ul.new li{margin:4px 0}ul.open li{margin:8px 0}.foot{margin:18px 0 0;font-size:15px}
+@media (max-width:700px){main{padding:10px 8px}.card{min-width:100px}}
+
+.vh h1 a{color:inherit;text-decoration:none}
+.stack{margin:6px 0}.exm{margin:8px 0;font-size:15px}.exg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:4px}.exc{flex:1 1 220px;min-width:0}.exc small{color:var(--muted)}.exc p{margin:2px 0}
+section.sum .what,section.sum .why{margin:10px 0 0;font-size:16px;line-height:1.55;max-width:70em}
+.tile.vt{min-width:96px;padding:6px 12px}.tile.vt small{font-size:11px;text-transform:none;letter-spacing:0;opacity:.85}.tile.vt strong{font-size:16px;text-transform:none}.tile.vt .sz{font-size:12px}
+.chg{border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;margin:10px 0;background:#fcfdfe}.ch{font-weight:600;font-size:15px}.co{margin:4px 0 6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0}.corechip{display:inline-block;border:1px solid #b0c4d8;background:#eef4fa;border-radius:4px;padding:0 6px;font-size:12px}.corechip.sm{background:var(--greybg);border-color:var(--line)}
+details.also{margin:4px 0}details.also>summary{cursor:pointer;color:var(--muted);font-size:12px}
+details.fold{margin:6px 0}details.fold>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.ex{margin:6px 0}.exh{font-size:12px}.ex pre{margin:2px 0;font-size:12px;line-height:1.35;white-space:pre}.ex .l{display:block}.ex .l.add{background:#e6f4ec}.ex .l.del{background:#fbe4e2}
+ol.rf li,ul.terms li{margin:3px 0}
+.flow{margin:8px 0 14px}.flow .cap{font-weight:600;margin:0 0 4px}
+
+.badge.ok{background:var(--okbg)}.badge.bad{background:var(--badbg)}.badge.warn{background:var(--warnbg)}
+.count{display:inline-block;min-width:24px;text-align:center;border-radius:12px;padding:0 8px;font-size:14px;border:1px solid var(--line)}.count.bad{background:var(--badbg);border-color:var(--bad)}.count.ok{background:var(--okbg);border-color:var(--ok)}
+.allclear{margin:4px 0}section.vis .bugq h3{margin:12px 0 4px;font-size:15px;text-transform:none;letter-spacing:0;color:inherit}
+details.item{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fffdfb}details.item>summary{cursor:pointer;padding:8px 12px;font-weight:600}details.item>.body{padding:0 14px 12px}
+details.item .ititle{margin-right:8px}.ask{background:var(--greybg);border-radius:6px;padding:6px 10px}.k{margin:8px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.evid{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}.evid pre{margin:2px 0;padding:8px 10px;background:#0f1720;color:#e6edf3;border-radius:6px;font-size:12px;line-height:1.4;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.evid pre.out{background:#1b1b1b}.evid .quote{margin:6px 0;padding:6px 12px;border-left:3px solid #90a4ae;background:var(--greybg)}
+table.qat{width:100%;border-collapse:collapse;font-size:14px}table.qat th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+table.qat td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.qn{font-weight:600;min-width:200px}td.qa-a{color:#33414f}
+details.vis-fold>summary{cursor:pointer;list-style:none}details.vis-fold>summary h2{display:inline}
+
+section.vis{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px 14px 14px}
+section.vis>h2{display:block;margin:0 0 8px}section.vis h3{display:block;margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.tile{display:inline-flex;flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:44px;text-align:center;text-decoration:none;color:var(--ink);background:var(--greybg);font-size:13px}
+.tile small{font-size:10px;letter-spacing:.04em;opacity:.8}.tile strong{font-size:14px}
+.tile.ok{background:var(--okbg);border-color:var(--ok)}.tile.warn{background:var(--warnbg);border-color:var(--warn)}.tile.bad{background:var(--badbg);border-color:var(--bad)}.tile.grey{background:var(--greybg);border-color:#90a4ae}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--muted)}.key{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid #b0bec5}.sw.ok{background:var(--okbg);border-color:var(--ok)}.sw.warn{background:var(--warnbg);border-color:var(--warn)}.sw.bad{background:var(--badbg);border-color:var(--bad)}.sw.grey{background:var(--greybg)}.sw.dot{background:#1d2733;border-radius:50%}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.rcard{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;background:var(--greybg)}.rcard:target{outline:3px solid #1f4f82;outline-offset:1px;background:#fff}
+.rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.aid{font-weight:700}.rl{flex:1;min-width:0}
+.rb,.rk{display:inline-block;border-radius:3px;padding:0 5px;font-size:10px;font-weight:600;color:#1d2733;white-space:nowrap}
+.rb.risk,.rk.risk{background:#e8847b}.rb.compatibility,.rk.compatibility{background:#f0a35e}.rb.behavior,.rk.behavior{background:#f2d16b}.rb.surface,.rk.surface{background:#7fb2e0}
+.rlines{margin:4px 0 0}.re{margin:3px 0}.rcard .cites{font-size:11px}
+</style></head>
+<body><main>
+<header class="top vh"><h1><a href="https://github.com/apache/skywalking-banyandb/pull/1642">apache/skywalking-banyandb#1642</a> <span class="title">add Measure QL math scalar functions</span></h1><p class="sub">Reviewed at <a href="https://github.com/apache/skywalking-banyandb/commit/4e899276a1b80795e424084262ab82b3238af275">commit 4e89927</a>. The code, the places and the evidence are in the <a href="review-appendix.html">appendix</a>.</p></header>
+<section class="vis sum" id="summary"><h2>Summary</h2><div class="tiles"><span class="tile grey vt"><small>Kind</small><strong>New feature</strong></span><span class="tile ok vt"><small>Is it needed?</small><strong>needed</strong></span><span class="tile ok vt"><small>Matches its design?</small><strong>yes</strong></span><a class="tile bad vt" href="#open-items"><small>Open items for the author</small><strong>1</strong></a><span class="tile grey vt"><small>Size</small><strong>10 files</strong><span class="sz"><span class="plus">+1321</span> <span class="minus">−6</span></span></span><span class="tile bad vt"><small>GitHub checks</small><strong>28 of 50 passed</strong><span class="sz">22 failed</span></span></div><p class="why"><strong>The problem.</strong> Someone who asks the database to round an average or take a square root inside a query gets an error saying the function is unknown. The query language could already read such calls, but its built-in list of functions was empty.</p><div class="exm"><strong>Example.</strong> Rounding a number to 2 decimal places in a query<div class="exg"><div class="exc"><small>You do</small><p>Send a query that rounds the value 1.005, and ask for 2 decimal places.</p></div><div class="exc"><small>You get</small><p>The query returns 6 rows, and the rounded value is 1.01.</p></div></div></div><p class="what"><strong>What the change does.</strong> Queries can now call six math functions: absolute value, round up, round down, round to a chosen number of digits, power and square root. The built-in list, empty until now, is filled with them when the program starts. Whole numbers stay whole, except that power and square root always give decimal numbers. An absolute value or rounded result too large for a whole number stops the query with an error.</p></section>
+<section class="vis" id="flows"><h2>How it works, as a picture</h2><div class="flow" id="F1"><div class="cap">Math functions in a query</div><div class="scroll"><svg class="dd" role="img" aria-labelledby="dd1-title dd1-desc" style="width:100%;height:auto" viewBox="0 0 960 400"><title id="dd1-title">Data flow: Math functions in a query</title><desc id="dd1-desc">Data flow of Math functions in a query: 4 stages and 3 flows, from Query text: asks for a math result to Answer: rows with the calculated values.</desc><defs>
+          <marker id="dd1-feature-f1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="dd1-feature-f1-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="dd1-feature-f1-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs><rect width="100%" height="100%" fill="#f5f5f5"/><rect x="0" y="140" width="960" height="120" fill="rgba(45,49,66,0.018)"/><line x1="0" y1="20" x2="960" y2="20" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="0" y1="140" x2="960" y2="140" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="0" y1="260" x2="960" y2="260" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="0" y1="380" x2="960" y2="380" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="80" y1="20" x2="80" y2="380" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><g fill="#4f5d75" font-size="8" font-weight="500" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">
+          <text x="40" y="83">SOURCE</text>
+          <text x="40" y="203">PROCESS</text>
+          <text x="40" y="323">SINK</text>
+        </g><path d="M260 80 H364 Q372 80 372 88 V164" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd1-feature-f1-arrow)"/><line x1="452" y1="200" x2="568" y2="200" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd1-feature-f1-arrow)"/><path d="M728 200 H832 Q840 200 840 208 V284" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#dd1-feature-f1-arrow-accent)"/><rect x="268" y="32" width="96" height="40" rx="2" fill="#f5f5f5"/><rect x="460" y="152" width="100" height="40" rx="2" fill="#f5f5f5"/><rect x="740" y="164" width="88" height="28" rx="2" fill="#f5f5f5"/><g fill="#4f5d75" font-size="9" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">
+          <text x="316" y="43">function name,</text>
+          <text x="316" y="55">in any</text>
+          <text x="316" y="67">letter case</text>
+          <text x="510" y="163">the calculation</text>
+          <text x="510" y="175">that belongs</text>
+          <text x="510" y="187">to the name</text>
+        </g><g fill="#bf4520" font-size="9" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">
+          <text x="784" y="175">one result</text>
+          <text x="784" y="187">for each row</text>
+        </g><rect x="100" y="44" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="100" y="44" width="160" height="72" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/><rect x="292" y="164" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="568" y="164" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="760" y="284" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="760" y="284" width="160" height="72" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><g fill="#2d3142" font-size="12" font-weight="600" font-family="&#39;Geist&#39;, system-ui, sans-serif" text-anchor="middle">
+          <text x="180" y="68">Query text:</text>
+          <text x="180" y="84">asks for a math</text>
+          <text x="180" y="100">result</text>
+          <text x="372" y="188">Built-in list:</text>
+          <text x="372" y="204">finds the function</text>
+          <text x="372" y="220">by its name</text>
+          <text x="648" y="188">Calculation:</text>
+          <text x="648" y="204">works out one</text>
+          <text x="648" y="220">value per row</text>
+          <text x="840" y="308">Answer:</text>
+          <text x="840" y="324">rows with the</text>
+          <text x="840" y="340">calculated values</text>
+        </g></svg></div></div><div class="flow" id="F2"><div class="cap">Rounding a decimal number to a chosen number of digits</div><div class="scroll"><svg class="dd" role="img" aria-labelledby="dd2-title dd2-desc" style="width:100%;height:auto" viewBox="0 0 1080 448"><title id="dd2-title">Data flow: Rounding a decimal number to a chosen number of digits</title><desc id="dd2-desc">Data flow of Rounding a decimal number to a chosen number of digits: 5 stages and 4 flows, from Row values: the number and the digit count to Row result: the rounded number.</desc><defs>
+          <marker id="dd2-feature-f2-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="dd2-feature-f2-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="dd2-feature-f2-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs><rect width="100%" height="100%" fill="#f5f5f5"/><rect x="0" y="156" width="1080" height="136" fill="rgba(45,49,66,0.018)"/><line x1="0" y1="20" x2="1080" y2="20" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="0" y1="156" x2="1080" y2="156" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="0" y1="292" x2="1080" y2="292" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="0" y1="428" x2="1080" y2="428" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><line x1="80" y1="20" x2="80" y2="428" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><g fill="#4f5d75" font-size="8" font-weight="500" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">
+          <text x="40" y="91">SOURCE</text>
+          <text x="40" y="227">PROCESS</text>
+          <text x="40" y="363">SINK</text>
+        </g><path d="M236 88 H322 Q330 88 330 96 V184" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><line x1="400" y1="224" x2="504" y2="224" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><line x1="644" y1="224" x2="748" y2="224" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><path d="M888 224 H974 Q982 224 982 232 V320" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#dd2-feature-f2-arrow-accent)"/><rect x="244" y="52" width="80" height="28" rx="2" fill="#f5f5f5"/><rect x="404" y="164" width="96" height="52" rx="2" fill="#f5f5f5"/><rect x="648" y="176" width="96" height="40" rx="2" fill="#f5f5f5"/><rect x="896" y="176" width="100" height="40" rx="2" fill="#f5f5f5"/><g fill="#4f5d75" font-size="9" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">
+          <text x="284" y="63">requested</text>
+          <text x="284" y="75">digit count</text>
+          <text x="452" y="175">number without</text>
+          <text x="452" y="187">its sign, and</text>
+          <text x="452" y="199">the accepted</text>
+          <text x="452" y="211">count</text>
+          <text x="696" y="187">decimal digits</text>
+          <text x="696" y="199">and how many</text>
+          <text x="696" y="211">to keep</text>
+        </g><g fill="#bf4520" font-size="9" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">
+          <text x="946" y="187">rounded number,</text>
+          <text x="946" y="199">with its sign</text>
+          <text x="946" y="211">put back</text>
+        </g><rect x="96" y="48" width="140" height="80" rx="6" fill="#f5f5f5"/><rect x="96" y="48" width="140" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/><rect x="260" y="184" width="140" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="504" y="184" width="140" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="748" y="184" width="140" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="912" y="320" width="140" height="80" rx="6" fill="#f5f5f5"/><rect x="912" y="320" width="140" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><g fill="#2d3142" font-size="12" font-weight="600" font-family="&#39;Geist&#39;, system-ui, sans-serif" text-anchor="middle">
+          <text x="166" y="76">Row values:</text>
+          <text x="166" y="92">the number and</text>
+          <text x="166" y="108">the digit count</text>
+          <text x="330" y="212">Limit check:</text>
+          <text x="330" y="228">refuses digit</text>
+          <text x="330" y="244">counts beyond 15</text>
+          <text x="574" y="204">Digit writer:</text>
+          <text x="574" y="220">turns the number</text>
+          <text x="574" y="236">into decimal</text>
+          <text x="574" y="252">digits</text>
+          <text x="818" y="212">Digit rounder:</text>
+          <text x="818" y="228">cuts the digits</text>
+          <text x="818" y="244">and carries up</text>
+          <text x="982" y="348">Row result:</text>
+          <text x="982" y="364">the rounded</text>
+          <text x="982" y="380">number</text>
+        </g></svg></div></div></section>
+<section class="vis" id="open-items"><h2>Open items for the author <span class="count bad">1</span></h2><details class="item" open><summary><span class="ititle">What is this part for: “Rounding accepts at most 15 digits either way”?</span> <span class="badge warn">Only partly answered</span></summary><div class="body"><p class="found">It tells the user early that the requested number of decimal places makes no sense, even when the time range holds no data. The design sets the limit at 15 but does not say why that number.</p><p class="ask"><strong>To settle it:</strong> Part of this could not be answered from the code; please fill in the rest.</p><p class="muted"><a href="review-appendix.html#q-Q5">The answer and its evidence</a></p></div></details></section>
+<section class="vis" id="bug-check"><h2>Design check</h2><div class="bugq"><h3>Does the change match its design?</h3><p>Yes. It delivers the math step of the design. One small difference: an out-of-range digit count that must first be computed, like 8 + 8, is refused only when a row reaches it. The design&#39;s own rules for constants support that. <a href="review-appendix.html#q-D1">The answer and its evidence</a></p></div></section>
+<section class="vis" id="changes"><h2>The parts of the change</h2><div class="chg" id="W1"><div class="ch">Queries can use six math functions</div><p class="co">The built-in function list was empty, so math calls failed as unknown; now six math functions are in it. <a href="review-appendix.html#change-W1">Its code</a></p></div><div class="chg" id="W2"><div class="ch">Rounding follows the decimal digits a person reads</div><p class="co">New rounding works on the written decimal digits of a number, so 1.005 rounded to 2 digits gives 1.01. <a href="review-appendix.html#change-W2">Its code</a></p></div><div class="chg" id="W3"><div class="ch">Rounding accepts at most 15 digits either way</div><p class="co">A fixed digit count beyond 15 is refused before any data is read; a computed one is checked on each row. <a href="review-appendix.html#change-W3">Its code</a></p></div><div class="chg" id="W4"><div class="ch">Large whole numbers keep every digit</div><p class="co">Absolute value and the rounding functions work on whole numbers directly, and report an error when the result does not fit. <a href="review-appendix.html#change-W4">Its code</a></p></div></section>
+<section class="vis" id="questions"><details class="vis-fold"><summary><h2>Questions and answers</h2> <span class="muted">10 questions, 9 answered (click to open)</span></summary><table class="qat"><thead><tr><th>Question</th><th>Result</th><th>Answer in brief</th><th></th></tr></thead><tbody><tr><td class="qn">Is this change needed?</td><td><span class="badge ok">needed</span></td><td class="qa-a">Yes. A query that rounds an average or takes a square root is refused today. The project&#39;s written plan asks for these math functions, and nothing in the project already offers them.</td><td><a href="review-appendix.html#q-N1">details</a></td></tr><tr><td class="qn">Does the change match its design?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Yes. It delivers the math step of the design. One small difference: an out-of-range digit count that must first be computed, like 8 + 8, is refused only when a row reaches it. The design&#39;s own rules for constants support that.</td><td><a href="review-appendix.html#q-D1">details</a></td></tr><tr><td class="qn">What is this part for: “Queries can use six math functions”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">People could not do simple math, such as rounding an average latency to two decimals, inside a query. The server had a place to list functions, but the list was empty. This change adds the first six.</td><td><a href="review-appendix.html#q-Q1">details</a></td></tr><tr><td class="qn">Does the project already have this: “Queries can use six math functions”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Partly. The project already had the machinery to register a function and find it in any letter case, and this change uses it. The six math functions themselves did not exist before.</td><td><a href="review-appendix.html#q-Q2">details</a></td></tr><tr><td class="qn">What is this part for: “Rounding follows the decimal digits a person reads”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">It makes rounding give the answer people expect. Rounding 1.005 to two decimals should give 1.01, but the usual multiply-and-divide shortcut gives 1.00, because computers store such numbers slightly off.</td><td><a href="review-appendix.html#q-Q3">details</a></td></tr><tr><td class="qn">Does the project already have this: “Rounding follows the decimal digits a person reads”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. The project had no such rounding. One library used only in tests can round to a number of places, but it multiplies first, so 1.005 becomes 1.00 instead of 1.01.</td><td><a href="review-appendix.html#q-Q4">details</a></td></tr><tr><td class="qn">What is this part for: “Rounding accepts at most 15 digits either way”?</td><td><span class="badge warn">partly answered</span></td><td class="qa-a">It tells the user early that the requested number of decimal places makes no sense, even when the time range holds no data. The design sets the limit at 15 but does not say why that number.</td><td><a href="review-appendix.html#q-Q5">details</a></td></tr><tr><td class="qn">Does the project already have this: “Rounding accepts at most 15 digits either way”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Partly. The project already had a slot where a function can plug in an early check, and this change uses it. The limit of 15 digits itself existed only in a made-up function inside a test.</td><td><a href="review-appendix.html#q-Q6">details</a></td></tr><tr><td class="qn">What is this part for: “Large whole numbers keep every digit”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Large whole numbers stay exact. A counter such as 9007199254740993 would lose its last digit if handled as a decimal number. When a result is too big to store, the user gets an error instead of a wrong number.</td><td><a href="review-appendix.html#q-Q7">details</a></td></tr><tr><td class="qn">Does the project already have this: “Large whole numbers keep every digit”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. The query engine&#39;s plain plus, minus and times already keep whole numbers exact and report overflow. Nothing in the project offered an absolute value or rounding for whole numbers.</td><td><a href="review-appendix.html#q-Q8">details</a></td></tr></tbody></table></details></section>
+
+</main></body></html>

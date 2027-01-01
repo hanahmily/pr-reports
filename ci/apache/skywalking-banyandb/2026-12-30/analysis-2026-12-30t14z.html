@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2026-12-30T14Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2026-12-30T14Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-f50d5fd2e3e2"><code>f50d5fd2e3e2</code></a> build: Check required job results</h3>
+<p>Owned by a pull request. Root cause (likely): The `lint` job (`make lint`) did not succeed, but the excerpt has no linter output. The best candidate, from reading the locally available head ced2dde0b7ac without running any linter, is gocritic `appendAssign` at test/integration/distributed/replica_aggregation/replica_aggregation_test.go:168 there: `point.TagFamilies[0].Tags = append(tags, ...)` assigns the append result to a different slice.</p>
+<p><strong>Introduced by the pull request's own change?</strong> unknown: the analysis could not tell. The pull request's changed files were not supplied, so &quot;yes&quot; is not available, and no lint log names a file or line. The head commit ced2dde0b7ac is present locally (branch fix-index-mode-14497), and its diff against the merge base contains a likely appendAssign violation in replica_aggregation_test.go. That points to the change itself rather than a flake or infrastructure, but it is not shown: n… (the pull request's changed files were not available)</p>
+
+
+<p>What the author should change: Check the Lint job log of run 52678722729 first. If it reports appendAssign in test/integration/distributed/replica_aggregation/replica_aggregation_test.go, append to the field itself (`point.TagFamilies[0].Tags = append(point.TagFamilies[0].Tags, ...)`), or finish building `tags` before constructing `point`. Then run `make lint` to confirm nothing else is reported, since a failure in one project…</p>
+</section>
+</body></html>

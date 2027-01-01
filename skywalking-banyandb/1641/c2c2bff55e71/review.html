@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>apache/skywalking-banyandb#1641: Count every lifecycle stage in replicated measure aggregates</title><style>
+:root{--ink:#1d2733;--muted:#5b6b7b;--line:#d9e0e7;--bg:#f6f8fa;--card:#fff;--ok:#2e8b57;--okbg:#e6f4ec;--warn:#b27300;--warnbg:#fdf1d8;--bad:#b3261e;--badbg:#fbe4e2;--greybg:#eceff1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h1 .title{font-weight:500}
+h2{font-size:18px;margin:0;display:inline}h3{font-size:15px;margin:14px 0 6px;display:inline-block}h4{font-size:14px;margin:12px 0 4px}h5{font-size:13px;margin:8px 0 2px}
+p{margin:6px 0}code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;padding:1px 4px;border-radius:3px}
+a{color:#0b5cad}q{color:#33414f}
+.sub,.muted{color:var(--muted)}.sub{margin:0 0 12px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+.card .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.card .value{font-size:15px;font-weight:600}
+.card.ok{border-color:var(--ok)}.card.warn{border-color:var(--warn)}.card.bad{border-color:var(--bad)}.card.grey{border-color:#90a4ae}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:0}
+details.sec>summary{padding:10px 14px;cursor:pointer}details.sec>.body{padding:0 14px 12px}
+details.group{border-top:1px solid var(--line);margin-top:6px}details.group>summary{padding:6px 0;cursor:pointer}
+details.qa{border:1px solid var(--line);border-radius:6px;margin:6px 0;background:#fcfdfe}details.qa>summary{padding:6px 10px;cursor:pointer}details.qa>.body{padding:0 12px 8px}
+details.steps{margin:4px 0}details.steps>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--greybg);color:#37474f;vertical-align:1px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.item{border:1px solid var(--line);border-radius:8px;padding:6px 12px 10px;margin:10px 0;background:#fcfdfe}
+.rid{display:inline-block;background:#e3ecf5;color:#1f4f82;border-radius:4px;padding:0 6px;font-weight:700}
+.cites{font-size:13px}.removed{color:var(--bad);font-size:13px}
+.state{border-top:1px dashed var(--line);margin-top:8px;padding-top:2px}
+.scroll{overflow-x:auto}svg{max-width:100%;height:auto}svg.dd{max-width:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f3f6}
+td.ok{background:var(--okbg)}td.bad{background:var(--badbg)}td.warn{background:var(--warnbg)}td.grey{background:var(--greybg);color:var(--muted)}
+.bar{height:8px;background:#e1e6ea;border-radius:4px;margin-top:4px;min-width:100px}.bar .fill{height:8px;background:#3f86c9;border-radius:4px}
+pre{background:#eef1f4;border:1px solid var(--line);border-radius:6px;padding:8px 12px;overflow-x:auto}pre code{background:none;padding:0}
+ul.plain{margin:4px 0;padding-left:20px}ol.trace{padding-left:22px}.lead{font-size:16px}.qgroup{margin:10px 0}.q{font-weight:600}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0}.verdict .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:6px}
+table.scope{width:auto;min-width:420px}table.scope th{text-align:left;font-weight:600;background:#f6f8fa}table.scope tr.total th,table.scope tr.total td{border-top:2px solid var(--line);font-weight:600}
+.feature{border-top:1px dashed var(--line);margin-top:10px;padding-top:2px}.feature:first-child{border-top:0;margin-top:0}
+ul.new li{margin:4px 0}ul.open li{margin:8px 0}.foot{margin:18px 0 0;font-size:15px}
+@media (max-width:700px){main{padding:10px 8px}.card{min-width:100px}}
+
+.vh h1 a{color:inherit;text-decoration:none}
+.stack{margin:6px 0}.exm{margin:8px 0;font-size:15px}.exg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:4px}.exc{flex:1 1 220px;min-width:0}.exc small{color:var(--muted)}.exc p{margin:2px 0}
+section.sum .what,section.sum .why{margin:10px 0 0;font-size:16px;line-height:1.55;max-width:70em}
+.tile.vt{min-width:96px;padding:6px 12px}.tile.vt small{font-size:11px;text-transform:none;letter-spacing:0;opacity:.85}.tile.vt strong{font-size:16px;text-transform:none}.tile.vt .sz{font-size:12px}
+.chg{border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;margin:10px 0;background:#fcfdfe}.ch{font-weight:600;font-size:15px}.co{margin:4px 0 6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0}.corechip{display:inline-block;border:1px solid #b0c4d8;background:#eef4fa;border-radius:4px;padding:0 6px;font-size:12px}.corechip.sm{background:var(--greybg);border-color:var(--line)}
+details.also{margin:4px 0}details.also>summary{cursor:pointer;color:var(--muted);font-size:12px}
+details.fold{margin:6px 0}details.fold>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.ex{margin:6px 0}.exh{font-size:12px}.ex pre{margin:2px 0;font-size:12px;line-height:1.35;white-space:pre}.ex .l{display:block}.ex .l.add{background:#e6f4ec}.ex .l.del{background:#fbe4e2}
+ol.rf li,ul.terms li{margin:3px 0}
+.flow{margin:8px 0 14px}.flow .cap{font-weight:600;margin:0 0 4px}
+
+.badge.ok{background:var(--okbg)}.badge.bad{background:var(--badbg)}.badge.warn{background:var(--warnbg)}
+.count{display:inline-block;min-width:24px;text-align:center;border-radius:12px;padding:0 8px;font-size:14px;border:1px solid var(--line)}.count.bad{background:var(--badbg);border-color:var(--bad)}.count.ok{background:var(--okbg);border-color:var(--ok)}
+.allclear{margin:4px 0}section.vis .bugq h3{margin:12px 0 4px;font-size:15px;text-transform:none;letter-spacing:0;color:inherit}
+details.item{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fffdfb}details.item>summary{cursor:pointer;padding:8px 12px;font-weight:600}details.item>.body{padding:0 14px 12px}
+details.item .ititle{margin-right:8px}.ask{background:var(--greybg);border-radius:6px;padding:6px 10px}.k{margin:8px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.evid{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}.evid pre{margin:2px 0;padding:8px 10px;background:#0f1720;color:#e6edf3;border-radius:6px;font-size:12px;line-height:1.4;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.evid pre.out{background:#1b1b1b}.evid .quote{margin:6px 0;padding:6px 12px;border-left:3px solid #90a4ae;background:var(--greybg)}
+table.qat{width:100%;border-collapse:collapse;font-size:14px}table.qat th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+table.qat td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.qn{font-weight:600;min-width:200px}td.qa-a{color:#33414f}
+details.vis-fold>summary{cursor:pointer;list-style:none}details.vis-fold>summary h2{display:inline}
+
+section.vis{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px 14px 14px}
+section.vis>h2{display:block;margin:0 0 8px}section.vis h3{display:block;margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.tile{display:inline-flex;flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:44px;text-align:center;text-decoration:none;color:var(--ink);background:var(--greybg);font-size:13px}
+.tile small{font-size:10px;letter-spacing:.04em;opacity:.8}.tile strong{font-size:14px}
+.tile.ok{background:var(--okbg);border-color:var(--ok)}.tile.warn{background:var(--warnbg);border-color:var(--warn)}.tile.bad{background:var(--badbg);border-color:var(--bad)}.tile.grey{background:var(--greybg);border-color:#90a4ae}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--muted)}.key{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid #b0bec5}.sw.ok{background:var(--okbg);border-color:var(--ok)}.sw.warn{background:var(--warnbg);border-color:var(--warn)}.sw.bad{background:var(--badbg);border-color:var(--bad)}.sw.grey{background:var(--greybg)}.sw.dot{background:#1d2733;border-radius:50%}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.rcard{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;background:var(--greybg)}.rcard:target{outline:3px solid #1f4f82;outline-offset:1px;background:#fff}
+.rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.aid{font-weight:700}.rl{flex:1;min-width:0}
+.rb,.rk{display:inline-block;border-radius:3px;padding:0 5px;font-size:10px;font-weight:600;color:#1d2733;white-space:nowrap}
+.rb.risk,.rk.risk{background:#e8847b}.rb.compatibility,.rk.compatibility{background:#f0a35e}.rb.behavior,.rk.behavior{background:#f2d16b}.rb.surface,.rk.surface{background:#7fb2e0}
+.rlines{margin:4px 0 0}.re{margin:3px 0}.rcard .cites{font-size:11px}
+</style></head>
+<body><main>
+<header class="top vh"><h1><a href="https://github.com/apache/skywalking-banyandb/pull/1641">apache/skywalking-banyandb#1641</a> <span class="title">Count every lifecycle stage in replicated measure aggregates</span></h1><p class="sub">Reviewed at <a href="https://github.com/apache/skywalking-banyandb/commit/c2c2bff55e71e174a01f96fea6c0a9fd4b4796a2">commit c2c2bff</a>. The code, the places and the evidence are in the <a href="review-appendix.html">appendix</a>.</p></header>
+<section class="vis sum" id="summary"><h2>Summary</h2><div class="tiles"><span class="tile grey vt"><small>Kind</small><strong>Bug fix</strong></span><span class="tile ok vt"><small>Is it needed?</small><strong>needed</strong></span><span class="tile ok vt"><small>Is the bug real?</small><strong>reproduced</strong></span><span class="tile ok vt"><small>By design?</small><strong>no</strong></span><span class="tile ok vt"><small>Test gap closed?</small><strong>yes</strong></span><a class="tile ok vt" href="#open-items"><small>Open items for the author</small><strong>0</strong></a><span class="tile grey vt"><small>Size</small><strong>24 files</strong><span class="sz"><span class="plus">+439</span> <span class="minus">−29</span></span></span><span class="tile bad vt"><small>GitHub checks</small><strong>13 of 38 passed</strong><span class="sz">25 failed</span></span></div><p class="why"><strong>The problem.</strong> Older data moves to cheaper servers, and every set of servers can keep spare copies. A count or sum covering both sets silently left one of them out, for example 40 instead of 80.</p><div class="exm"><strong>Before and after.</strong> Counting recent and older readings in one question<div class="exg"><div class="exc"><small>You do</small><p>Count 40 recent readings (values 1 to 40) and 30 older ones (values 1001 to 1030) in one question. Each kind sits on its own pair of servers, and both servers of a pair hold the same data.</p></div><div class="exc"><small>Before</small><p>The count came back too low, for example 40 instead of 70, as if the 30 older readings did not exist. No error was shown.</p></div><div class="exc"><small>Now</small><p>The count is 70 and the sum is 31285, so both kinds of readings are included once.</p></div></div></div><p class="what"><strong>What the change does.</strong> Counts, sums and averages over recent and older data now include both sets of servers. The server that takes in queries now notes which set each answer came from. It drops a repeated answer only when both copies come from the same set. When a query reads several named containers of data, each container is now looked up only on the servers chosen for it.</p></section>
+<section class="vis" id="open-items"><h2>Open items for the author <span class="count ok">0</span></h2><p class="allclear"><span class="badge ok">Nothing open</span> The intake review found nothing the author has to settle.</p></section>
+<section class="vis" id="bug-check"><h2>Bug check</h2><div class="bugq"><h3>Is the reported bug real?</h3><p>Yes. With copies of the data switched on, counting 40 recent and 40 older rows together gave 40 instead of 80. The same query without copies gave 80. No error was shown. <a href="review-appendix.html#q-B1">The answer and its evidence</a></p></div><div class="bugq"><h3>Was the old behavior intended?</h3><p>No. The project&#39;s design document already calls this a mistake, describes the right rule, and lists it as still open. The release notes also list it as a case that can return wrong numbers. <a href="review-appendix.html#q-B2">The answer and its evidence</a></p></div><div class="bugq"><h3>Why did the tests not catch the bug?</h3><p>Existing tests checked either copies of the data or two age tiers, never both in one total. The pull request adds a test with real servers that combines them, which closes the gap. <a href="review-appendix.html#q-B3">The answer and its evidence</a></p></div></section>
+<section class="vis" id="changes"><h2>The parts of the change</h2><div class="chg" id="W1"><div class="ch">Totals over recent and older data count both</div><p class="co">Before, one set of servers was mistaken for a spare copy of the other and skipped; now each set is counted once. <a href="review-appendix.html#change-W1">Its code</a></p></div><div class="chg" id="W2"><div class="ch">Servers for recent data form one set, even when picked by two rules</div><p class="co">Two rules that pick the servers for recent data used to be listed as two entries; now they are joined into one. <a href="review-appendix.html#change-W2">Its code</a></p></div><div class="chg" id="W3"><div class="ch">A request goes only to the servers chosen for the data it names</div><p class="co">A request for one named container of data used to follow the server rules of all containers in the query; now it follows its own. <a href="review-appendix.html#change-W3">Its code</a></p></div></section>
+<section class="vis" id="questions"><details class="vis-fold"><summary><h2>Questions and answers</h2> <span class="muted">4 questions, 4 answered (click to open)</span></summary><table class="qat"><thead><tr><th>Question</th><th>Result</th><th>Answer in brief</th><th></th></tr></thead><tbody><tr><td class="qn">Is this change needed?</td><td><span class="badge ok">needed</span></td><td class="qa-a">Yes. When a cluster keeps spare copies of its data, totals covering both recent and older data silently leave out one of the two. The design notes already ask for this correction, and nothing existing provides it.</td><td><a href="review-appendix.html#q-N1">details</a></td></tr><tr><td class="qn">Is the reported bug real?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Yes. With copies of the data switched on, counting 40 recent and 40 older rows together gave 40 instead of 80. The same query without copies gave 80. No error was shown.</td><td><a href="review-appendix.html#q-B1">details</a></td></tr><tr><td class="qn">Was the old behavior intended?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. The project&#39;s design document already calls this a mistake, describes the right rule, and lists it as still open. The release notes also list it as a case that can return wrong numbers.</td><td><a href="review-appendix.html#q-B2">details</a></td></tr><tr><td class="qn">Why did the tests not catch the bug?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Existing tests checked either copies of the data or two age tiers, never both in one total. The pull request adds a test with real servers that combines them, which closes the gap.</td><td><a href="review-appendix.html#q-B3">details</a></td></tr></tbody></table></details></section>
+
+</main></body></html>

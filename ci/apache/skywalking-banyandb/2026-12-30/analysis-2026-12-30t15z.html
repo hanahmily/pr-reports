@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2026-12-30T15Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2026-12-30T15Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-614641adcf58"><code>614641adcf58</code></a> build: Check required job results</h3>
+<p>Owned by a pull request. Root cause (unknown): Not determined. The captured output is only the aggregate gate job, which reports that the `test-banyand` reusable workflow did not pass; it does not include the test lane, the failing test, a panic or a timeout.</p>
+<p><strong>Introduced by the pull request's own change?</strong> unknown: the analysis could not tell. Cannot tell. No test-level output was captured, and no changed-file list was provided. The head commit 3bc56a8259b0 happens to be readable in the local object store, and its diff against the base touches banyand/trace and banyand/internal/sidx, which the test-banyand Remainder lane would cover. That overlap means the change cannot be ruled out, but it does not show the change caused the failure. … (the pull request's changed files were not available)</p>
+
+
+<p>What the author should change: No code change can be recommended yet. Open run 52678742874 and read the log of the failed `Banyand Tests - Measure` or `Banyand Tests - Remainder` job, looking for the first failing spec, panic, race or ThreadSanitizer report, or timeout. If it is in banyand/trace or banyand/internal/sidx, reproduce it on the PR head and compare with the base. If it is outside the changed code and matches a runn…</p>
+</section>
+</body></html>

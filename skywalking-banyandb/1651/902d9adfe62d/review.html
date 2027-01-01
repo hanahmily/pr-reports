@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>apache/skywalking-banyandb#1651: add Measure QL date time scalar functions</title><style>
+:root{--ink:#1d2733;--muted:#5b6b7b;--line:#d9e0e7;--bg:#f6f8fa;--card:#fff;--ok:#2e8b57;--okbg:#e6f4ec;--warn:#b27300;--warnbg:#fdf1d8;--bad:#b3261e;--badbg:#fbe4e2;--greybg:#eceff1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h1 .title{font-weight:500}
+h2{font-size:18px;margin:0;display:inline}h3{font-size:15px;margin:14px 0 6px;display:inline-block}h4{font-size:14px;margin:12px 0 4px}h5{font-size:13px;margin:8px 0 2px}
+p{margin:6px 0}code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;padding:1px 4px;border-radius:3px}
+a{color:#0b5cad}q{color:#33414f}
+.sub,.muted{color:var(--muted)}.sub{margin:0 0 12px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+.card .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.card .value{font-size:15px;font-weight:600}
+.card.ok{border-color:var(--ok)}.card.warn{border-color:var(--warn)}.card.bad{border-color:var(--bad)}.card.grey{border-color:#90a4ae}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:0}
+details.sec>summary{padding:10px 14px;cursor:pointer}details.sec>.body{padding:0 14px 12px}
+details.group{border-top:1px solid var(--line);margin-top:6px}details.group>summary{padding:6px 0;cursor:pointer}
+details.qa{border:1px solid var(--line);border-radius:6px;margin:6px 0;background:#fcfdfe}details.qa>summary{padding:6px 10px;cursor:pointer}details.qa>.body{padding:0 12px 8px}
+details.steps{margin:4px 0}details.steps>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--greybg);color:#37474f;vertical-align:1px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.item{border:1px solid var(--line);border-radius:8px;padding:6px 12px 10px;margin:10px 0;background:#fcfdfe}
+.rid{display:inline-block;background:#e3ecf5;color:#1f4f82;border-radius:4px;padding:0 6px;font-weight:700}
+.cites{font-size:13px}.removed{color:var(--bad);font-size:13px}
+.state{border-top:1px dashed var(--line);margin-top:8px;padding-top:2px}
+.scroll{overflow-x:auto}svg{max-width:100%;height:auto}svg.dd{max-width:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f3f6}
+td.ok{background:var(--okbg)}td.bad{background:var(--badbg)}td.warn{background:var(--warnbg)}td.grey{background:var(--greybg);color:var(--muted)}
+.bar{height:8px;background:#e1e6ea;border-radius:4px;margin-top:4px;min-width:100px}.bar .fill{height:8px;background:#3f86c9;border-radius:4px}
+pre{background:#eef1f4;border:1px solid var(--line);border-radius:6px;padding:8px 12px;overflow-x:auto}pre code{background:none;padding:0}
+ul.plain{margin:4px 0;padding-left:20px}ol.trace{padding-left:22px}.lead{font-size:16px}.qgroup{margin:10px 0}.q{font-weight:600}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0}.verdict .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:6px}
+table.scope{width:auto;min-width:420px}table.scope th{text-align:left;font-weight:600;background:#f6f8fa}table.scope tr.total th,table.scope tr.total td{border-top:2px solid var(--line);font-weight:600}
+.feature{border-top:1px dashed var(--line);margin-top:10px;padding-top:2px}.feature:first-child{border-top:0;margin-top:0}
+ul.new li{margin:4px 0}ul.open li{margin:8px 0}.foot{margin:18px 0 0;font-size:15px}
+@media (max-width:700px){main{padding:10px 8px}.card{min-width:100px}}
+
+.vh h1 a{color:inherit;text-decoration:none}
+.stack{margin:6px 0}.exm{margin:8px 0;font-size:15px}.exg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:4px}.exc{flex:1 1 220px;min-width:0}.exc small{color:var(--muted)}.exc p{margin:2px 0}
+section.sum .what,section.sum .why{margin:10px 0 0;font-size:16px;line-height:1.55;max-width:70em}
+.tile.vt{min-width:96px;padding:6px 12px}.tile.vt small{font-size:11px;text-transform:none;letter-spacing:0;opacity:.85}.tile.vt strong{font-size:16px;text-transform:none}.tile.vt .sz{font-size:12px}
+.chg{border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;margin:10px 0;background:#fcfdfe}.ch{font-weight:600;font-size:15px}.co{margin:4px 0 6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0}.corechip{display:inline-block;border:1px solid #b0c4d8;background:#eef4fa;border-radius:4px;padding:0 6px;font-size:12px}.corechip.sm{background:var(--greybg);border-color:var(--line)}
+details.also{margin:4px 0}details.also>summary{cursor:pointer;color:var(--muted);font-size:12px}
+details.fold{margin:6px 0}details.fold>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.ex{margin:6px 0}.exh{font-size:12px}.ex pre{margin:2px 0;font-size:12px;line-height:1.35;white-space:pre}.ex .l{display:block}.ex .l.add{background:#e6f4ec}.ex .l.del{background:#fbe4e2}
+ol.rf li,ul.terms li{margin:3px 0}
+.flow{margin:8px 0 14px}.flow .cap{font-weight:600;margin:0 0 4px}
+
+.badge.ok{background:var(--okbg)}.badge.bad{background:var(--badbg)}.badge.warn{background:var(--warnbg)}
+.count{display:inline-block;min-width:24px;text-align:center;border-radius:12px;padding:0 8px;font-size:14px;border:1px solid var(--line)}.count.bad{background:var(--badbg);border-color:var(--bad)}.count.ok{background:var(--okbg);border-color:var(--ok)}
+.allclear{margin:4px 0}section.vis .bugq h3{margin:12px 0 4px;font-size:15px;text-transform:none;letter-spacing:0;color:inherit}
+details.item{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fffdfb}details.item>summary{cursor:pointer;padding:8px 12px;font-weight:600}details.item>.body{padding:0 14px 12px}
+details.item .ititle{margin-right:8px}.ask{background:var(--greybg);border-radius:6px;padding:6px 10px}.k{margin:8px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.evid{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}.evid pre{margin:2px 0;padding:8px 10px;background:#0f1720;color:#e6edf3;border-radius:6px;font-size:12px;line-height:1.4;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.evid pre.out{background:#1b1b1b}.evid .quote{margin:6px 0;padding:6px 12px;border-left:3px solid #90a4ae;background:var(--greybg)}
+table.qat{width:100%;border-collapse:collapse;font-size:14px}table.qat th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+table.qat td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.qn{font-weight:600;min-width:200px}td.qa-a{color:#33414f}
+details.vis-fold>summary{cursor:pointer;list-style:none}details.vis-fold>summary h2{display:inline}
+
+section.vis{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px 14px 14px}
+section.vis>h2{display:block;margin:0 0 8px}section.vis h3{display:block;margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.tile{display:inline-flex;flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:44px;text-align:center;text-decoration:none;color:var(--ink);background:var(--greybg);font-size:13px}
+.tile small{font-size:10px;letter-spacing:.04em;opacity:.8}.tile strong{font-size:14px}
+.tile.ok{background:var(--okbg);border-color:var(--ok)}.tile.warn{background:var(--warnbg);border-color:var(--warn)}.tile.bad{background:var(--badbg);border-color:var(--bad)}.tile.grey{background:var(--greybg);border-color:#90a4ae}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--muted)}.key{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid #b0bec5}.sw.ok{background:var(--okbg);border-color:var(--ok)}.sw.warn{background:var(--warnbg);border-color:var(--warn)}.sw.bad{background:var(--badbg);border-color:var(--bad)}.sw.grey{background:var(--greybg)}.sw.dot{background:#1d2733;border-radius:50%}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.rcard{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;background:var(--greybg)}.rcard:target{outline:3px solid #1f4f82;outline-offset:1px;background:#fff}
+.rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.aid{font-weight:700}.rl{flex:1;min-width:0}
+.rb,.rk{display:inline-block;border-radius:3px;padding:0 5px;font-size:10px;font-weight:600;color:#1d2733;white-space:nowrap}
+.rb.risk,.rk.risk{background:#e8847b}.rb.compatibility,.rk.compatibility{background:#f0a35e}.rb.behavior,.rk.behavior{background:#f2d16b}.rb.surface,.rk.surface{background:#7fb2e0}
+.rlines{margin:4px 0 0}.re{margin:3px 0}.rcard .cites{font-size:11px}
+</style></head>
+<body><main>
+<header class="top vh"><h1><a href="https://github.com/apache/skywalking-banyandb/pull/1651">apache/skywalking-banyandb#1651</a> <span class="title">add Measure QL date time scalar functions</span></h1><p class="sub">Reviewed at <a href="https://github.com/apache/skywalking-banyandb/commit/902d9adfe62d8070b26ff4b40724093c7af6b437">commit 902d9ad</a>. The code, the places and the evidence are in the <a href="review-appendix.html">appendix</a>.</p></header>
+<section class="vis sum" id="summary"><h2>Summary</h2><div class="tiles"><span class="tile grey vt"><small>Kind</small><strong>New feature</strong></span><span class="tile ok vt"><small>Is it needed?</small><strong>needed</strong></span><span class="tile ok vt"><small>Matches its design?</small><strong>yes</strong></span><a class="tile ok vt" href="#open-items"><small>Open items for the author</small><strong>0</strong></a><span class="tile grey vt"><small>Size</small><strong>16 files</strong><span class="sz"><span class="plus">+1464</span> <span class="minus">−73</span></span></span><span class="tile grey vt"><small>GitHub checks</small><strong>none</strong></span></div><p class="why"><strong>The problem.</strong> People who query stored numbers over time cannot collect rows by a local calendar period, such as a week in New York. Every date function is refused as unknown, and the built-in time slices all have one fixed length.</p><div class="exm"><strong>Example.</strong> The start of the week in New York time<div class="exg"><div class="exc"><small>You do</small><p>Ask for the start of the week, in New York time, for a row stamped Sunday 10 March 2024 at 18:00 UTC.</p></div><div class="exc"><small>You get</small><p>The answer is Monday 4 March 2024 at 05:00 UTC, which is midnight in New York.</p></div></div></div><p class="what"><strong>What the change does.</strong> Queries can now round a time down to its period&#39;s start, pull one piece out of it, or show it in another time zone. The period and zone are checked before any row is read. Collecting rows by hour or day in UTC reuses the fixed time slices, so storage servers can do some of the counting. Taking the sum or average of a computed time is refused until the user converts it to a number.</p></section>
+<section class="vis" id="flows"><h2>How it works, as a picture</h2><div class="flow" id="F1"><div class="cap">Date and time functions in a query</div><div class="scroll"><svg class="dd" role="img" aria-labelledby="dd1-title dd1-desc" style="width:100%;height:auto" viewBox="0 0 1200 464"><title id="dd1-title">Data flow: Date and time functions in a query</title><desc id="dd1-desc">Data flow of Date and time functions in a query: 6 stages and 5 flows, from Query text: calls one of the three date functions to Answer: returns the computed values to the user.</desc><defs>
+          <marker id="dd1-feature-f1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="dd1-feature-f1-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="dd1-feature-f1-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs><rect width="100%" height="100%" fill="#f5f5f5"/><rect x="0" y="8" width="1200" height="112" fill="rgba(45,49,66,0.018)"/><rect x="0" y="232" width="1200" height="112" fill="rgba(45,49,66,0.018)"/><g stroke="rgba(45,49,66,0.12)" stroke-width="0.8">
+          <line x1="0" y1="8" x2="1200" y2="8"/>
+          <line x1="0" y1="120" x2="1200" y2="120"/>
+          <line x1="0" y1="232" x2="1200" y2="232"/>
+          <line x1="0" y1="344" x2="1200" y2="344"/>
+          <line x1="0" y1="456" x2="1200" y2="456"/>
+          <line x1="88" y1="8" x2="88" y2="456"/>
+        </g><g fill="#4f5d75" font-size="10" font-weight="500" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">
+          <text x="44" y="68">SOURCE</text>
+          <text x="44" y="180">PROCESS</text>
+          <text x="44" y="292">EXTERNAL</text>
+          <text x="44" y="404">SINK</text>
+        </g><path d="M244 64 H340 Q348 64 348 72 V136" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd1-feature-f1-arrow)"/><line x1="420" y1="176" x2="500" y2="176" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd1-feature-f1-arrow)"/><path d="M644 176 H740 Q748 176 748 184 V248" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd1-feature-f1-arrow)"/><path d="M820 288 H916 Q924 288 924 280 V216" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd1-feature-f1-arrow)"/><path d="M996 176 H1092 Q1100 176 1100 184 V360" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#dd1-feature-f1-arrow-accent)"/><rect x="252" y="40" width="88" height="16" rx="2" fill="#f5f5f5"/><rect x="424" y="140" width="72" height="28" rx="2" fill="#f5f5f5"/><rect x="664" y="152" width="64" height="16" rx="2" fill="#f5f5f5"/><rect x="932" y="236" width="108" height="28" rx="2" fill="#f5f5f5"/><rect x="1016" y="140" width="64" height="28" rx="2" fill="#f5f5f5"/><g fill="#4f5d75" font-size="10" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle">
+          <text x="296" y="52">function name</text>
+          <text x="460" y="152">the call&#39;s</text>
+          <text x="460" y="164">inputs</text>
+          <text x="696" y="164">zone name</text>
+          <text x="986" y="248">zone rules, kept</text>
+          <text x="986" y="260">with the call</text>
+          <text x="1048" y="152" fill="#bf4520">one value</text>
+          <text x="1048" y="164" fill="#bf4520">per row</text>
+        </g><rect x="100" y="24" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="100" y="24" width="144" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/><rect x="276" y="136" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="500" y="136" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="676" y="248" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="676" y="248" width="144" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/><rect x="852" y="136" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="1028" y="360" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="1028" y="360" width="144" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/><g fill="#2d3142" font-size="12" font-weight="600" font-family="&#39;Geist&#39;, system-ui, sans-serif" text-anchor="middle">
+          <text x="172" y="52">Query text: calls</text>
+          <text x="172" y="68">one of the three</text>
+          <text x="172" y="84">date functions</text>
+
+          <text x="348" y="164">Function list:</text>
+          <text x="348" y="180">finds the function</text>
+          <text x="348" y="196">by its name</text>
+
+          <text x="572" y="156">Option check:</text>
+          <text x="572" y="172">refuses a bad</text>
+          <text x="572" y="188">period or zone</text>
+          <text x="572" y="204">name</text>
+
+          <text x="748" y="276">Time zone data:</text>
+          <text x="748" y="292">gives the rules of</text>
+          <text x="748" y="308">a named zone</text>
+
+          <text x="924" y="164">Row step:</text>
+          <text x="924" y="180">computes the date</text>
+          <text x="924" y="196">value for each row</text>
+
+          <text x="1100" y="388">Answer: returns</text>
+          <text x="1100" y="404">the computed</text>
+          <text x="1100" y="420">values to the user</text>
+        </g></svg></div></div><div class="flow" id="F2"><div class="cap">Collecting rows by hour or day in UTC</div><div class="scroll"><svg class="dd" role="img" aria-labelledby="dd2-title dd2-desc" style="width:100%;height:auto" viewBox="0 0 1200 464"><title id="dd2-title">Data flow: Collecting rows by hour or day in UTC</title><desc id="dd2-desc">Data flow of Collecting rows by hour or day in UTC: 6 stages and 5 flows, from Query text: collects rows by a calendar period to Answer: shows each period&#39;s start and its count.</desc><defs>
+          <marker id="dd2-feature-f2-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="dd2-feature-f2-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="dd2-feature-f2-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs><rect width="100%" height="100%" fill="#f5f5f5"/><rect x="0" y="8" width="1200" height="112" fill="rgba(45,49,66,0.018)"/><rect x="0" y="232" width="1200" height="112" fill="rgba(45,49,66,0.018)"/><g stroke="rgba(45,49,66,0.12)" stroke-width="0.8">
+          <line x1="0" y1="8" x2="1200" y2="8"/>
+          <line x1="0" y1="120" x2="1200" y2="120"/>
+          <line x1="0" y1="232" x2="1200" y2="232"/>
+          <line x1="0" y1="344" x2="1200" y2="344"/>
+          <line x1="0" y1="456" x2="1200" y2="456"/>
+          <line x1="88" y1="8" x2="88" y2="456"/>
+        </g><g fill="#4f5d75" font-size="10" font-weight="500" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">
+          <text x="44" y="68">SOURCE</text>
+          <text x="44" y="180">PROCESS</text>
+          <text x="44" y="292">STORE</text>
+          <text x="44" y="404">SINK</text>
+        </g><path d="M244 64 H340 Q348 64 348 72 V136" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><line x1="420" y1="176" x2="500" y2="176" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><path d="M644 176 H740 Q748 176 748 184 V248" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#dd2-feature-f2-arrow-accent)"/><path d="M820 288 H916 Q924 288 924 280 V216" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><path d="M996 176 H1092 Q1100 176 1100 184 V360" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd2-feature-f2-arrow)"/><rect x="252" y="28" width="88" height="28" rx="2" fill="#f5f5f5"/><rect x="424" y="140" width="72" height="28" rx="2" fill="#f5f5f5"/><rect x="652" y="140" width="120" height="28" rx="2" fill="#f5f5f5"/><rect x="932" y="236" width="96" height="28" rx="2" fill="#f5f5f5"/><rect x="1016" y="140" width="64" height="28" rx="2" fill="#f5f5f5"/><g fill="#4f5d75" font-size="10" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle">
+          <text x="296" y="40">the requested</text>
+          <text x="296" y="52">period</text>
+          <text x="460" y="152">length of</text>
+          <text x="460" y="164">the slice</text>
+          <text x="712" y="152" fill="#bf4520">slice length</text>
+          <text x="712" y="164" fill="#bf4520">inside the request</text>
+          <text x="980" y="248">partial counts</text>
+          <text x="980" y="260">per slice</text>
+          <text x="1048" y="152">one row</text>
+          <text x="1048" y="164">per slice</text>
+        </g><rect x="100" y="24" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="100" y="24" width="144" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/><rect x="276" y="136" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="500" y="136" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="676" y="248" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="676" y="248" width="144" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/><rect x="852" y="136" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="1028" y="360" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="1028" y="360" width="144" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/><g fill="#2d3142" font-size="12" font-weight="600" font-family="&#39;Geist&#39;, system-ui, sans-serif" text-anchor="middle">
+          <text x="172" y="52">Query text:</text>
+          <text x="172" y="68">collects rows by a</text>
+          <text x="172" y="84">calendar period</text>
+
+          <text x="348" y="156">Period check:</text>
+          <text x="348" y="172">looks for a</text>
+          <text x="348" y="188">fixed-length UTC</text>
+          <text x="348" y="204">period</text>
+
+          <text x="572" y="156">Rewritten period:</text>
+          <text x="572" y="172">becomes a</text>
+          <text x="572" y="188">fixed-length time</text>
+          <text x="572" y="204">slice</text>
+
+          <text x="748" y="268">Storage side: is</text>
+          <text x="748" y="284">asked for one</text>
+          <text x="748" y="300">partial count per</text>
+          <text x="748" y="316">slice</text>
+
+          <text x="924" y="164">Merge step:</text>
+          <text x="924" y="180">combines the</text>
+          <text x="924" y="196">partial counts</text>
+
+          <text x="1100" y="388">Answer: shows each</text>
+          <text x="1100" y="404">period&#39;s start and</text>
+          <text x="1100" y="420">its count</text>
+        </g></svg></div></div></section>
+<section class="vis" id="open-items"><h2>Open items for the author <span class="count ok">0</span></h2><p class="allclear"><span class="badge ok">Nothing open</span> The intake review found nothing the author has to settle.</p></section>
+<section class="vis" id="bug-check"><h2>Design check</h2><div class="bugq"><h3>Does the change match its design?</h3><p>Yes. The change delivers the date and time step of the design as written. What it leaves out, such as text functions and the user guide, is assigned to other steps of the same plan. <a href="review-appendix.html#q-D1">The answer and its evidence</a></p></div></section>
+<section class="vis" id="changes"><h2>The parts of the change</h2><div class="chg" id="W1"><div class="ch">Queries can round, split and display times by calendar and time zone</div><p class="co">Date functions used to be refused as unknown; now three of them round a time, pull one piece out of it, or print it in a chosen zone. <a href="review-appendix.html#change-W1">Its code</a></p></div><div class="chg" id="W2"><div class="ch">Collecting rows by hour or day in UTC uses the fixed time slices</div><p class="co">Collecting rows by hour or day in UTC becomes the existing fixed-length time slice instead of a value worked out row by row. <a href="review-appendix.html#change-W2">Its code</a></p></div><div class="chg" id="W3"><div class="ch">A wrong period or time zone fails before any data is read</div><p class="co">A wrong period or zone name fails the query before any row is read, and a zone&#39;s rules are loaded at that point, not for every row. <a href="review-appendix.html#change-W3">Its code</a></p></div><div class="chg" id="W4"><div class="ch">Summing or averaging a computed time is refused</div><p class="co">Before, computed times were summed or averaged as raw numbers; now such a query is refused until the user converts the time to a number. <a href="review-appendix.html#change-W4">Its code</a></p></div></section>
+<section class="vis" id="questions"><details class="vis-fold"><summary><h2>Questions and answers</h2> <span class="muted">10 questions, 10 answered (click to open)</span></summary><table class="qat"><thead><tr><th>Question</th><th>Result</th><th>Answer in brief</th><th></th></tr></thead><tbody><tr><td class="qn">Is this change needed?</td><td><span class="badge ok">needed</span></td><td class="qa-a">Yes. Today a user cannot count rows per calendar month or per local day; the query is refused. The only existing time grouping uses fixed-length slices in universal time. The project&#39;s written design already plans this addition.</td><td><a href="review-appendix.html#q-N1">details</a></td></tr><tr><td class="qn">Does the change match its design?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Yes. The change delivers the date and time step of the design as written. What it leaves out, such as text functions and the user guide, is assigned to other steps of the same plan.</td><td><a href="review-appendix.html#q-D1">details</a></td></tr><tr><td class="qn">What is this part for: “Queries can round, split and display times by calendar and time zone”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">People could not filter or summarize numbers by calendar periods, such as months in their own time zone. The change adds functions that cut, split and display times inside a query.</td><td><a href="review-appendix.html#q-Q1">details</a></td></tr><tr><td class="qn">Does the project already have this: “Queries can round, split and display times by calendar and time zone”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. Queries could only use fixed-length slices of time, counted in UTC. They had nothing for months, for single pieces of a date, or for other time zones, and the libraries checked do not help.</td><td><a href="review-appendix.html#q-Q2">details</a></td></tr><tr><td class="qn">What is this part for: “Collecting rows by hour or day in UTC uses the fixed time slices”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Counting rows per fixed period, such as per day, becomes faster, because the servers holding the data can count and send only totals. The switch keeps the answer&#39;s layout the same as for other periods.</td><td><a href="review-appendix.html#q-Q3">details</a></td></tr><tr><td class="qn">Does the project already have this: “Collecting rows by hour or day in UTC uses the fixed time slices”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Partly. Fast counting by fixed slices of time was already there, and the change reuses it. Switching to it automatically for calendar-style queries, and keeping the row&#39;s own time empty, is new.</td><td><a href="review-appendix.html#q-Q4">details</a></td></tr><tr><td class="qn">What is this part for: “A wrong period or time zone fails before any data is read”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Typing mistakes in a time zone or unit are reported at once, even when no data matches. Each zone is read only once per query, and the server&#39;s own zone is never used by accident.</td><td><a href="review-appendix.html#q-Q5">details</a></td></tr><tr><td class="qn">Does the project already have this: “A wrong period or time zone fails before any data is read”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Partly. A hook for checking options before reading data existed and is reused. Two other helpers load time zones, but they hide mistakes, so they do not do what a query needs.</td><td><a href="review-appendix.html#q-Q6">details</a></td></tr><tr><td class="qn">What is this part for: “Summing or averaging a computed time is refused”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Adding up or averaging dates gives a huge, meaningless number. The change refuses such a query with a clear message, while counting dates still works.</td><td><a href="review-appendix.html#q-Q7">details</a></td></tr><tr><td class="qn">Does the project already have this: “Summing or averaging a computed time is refused”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. Earlier checks refused text but let dates through, because the program stores a date as a plain whole number. Nothing in the project told the two apart at this point.</td><td><a href="review-appendix.html#q-Q8">details</a></td></tr></tbody></table></details></section>
+
+</main></body></html>

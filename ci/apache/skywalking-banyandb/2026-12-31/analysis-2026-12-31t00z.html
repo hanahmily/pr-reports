@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2026-12-31T00Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2026-12-31T00Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-eab6d7c515f7"><code>eab6d7c515f7</code></a> test: TestCanceledBatchesDoNotBlockHealthyLiaison</h3>
+<p>Owned by the repository. Root cause (likely): A race between caller cancellation and batch sealing: batchPublisher.Close calls CloseSend even on a stream whose context is already canceled, while gRPC resets the stream asynchronously. So the server can sometimes see a clean EOF and acknowledge the batch, the listener takes the success path without recording contextErr, and Close returns nil.</p>
+
+
+
+<p>Proposed change: In batchPublisher.Close (banyand/queue/pub/batch.go), skip CloseSend for a stream whose context is already done (non-blocking receive on stream.ctxDoneCh), still sealing its timing. A canceled batch is then never ended cleanly by Close: the server sees a reset, Recv fails, and the listener records ctx.Err(). An acknowledgement that already arrived is still preserved, as TestAcknowledgedBatchStays…</p>
+</section>
+</body></html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>apache/skywalking-banyandb#1639: add the native record of a point too large for a frame</title><style>
+:root{--ink:#1d2733;--muted:#5b6b7b;--line:#d9e0e7;--bg:#f6f8fa;--card:#fff;--ok:#2e8b57;--okbg:#e6f4ec;--warn:#b27300;--warnbg:#fdf1d8;--bad:#b3261e;--badbg:#fbe4e2;--greybg:#eceff1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h1 .title{font-weight:500}
+h2{font-size:18px;margin:0;display:inline}h3{font-size:15px;margin:14px 0 6px;display:inline-block}h4{font-size:14px;margin:12px 0 4px}h5{font-size:13px;margin:8px 0 2px}
+p{margin:6px 0}code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;padding:1px 4px;border-radius:3px}
+a{color:#0b5cad}q{color:#33414f}
+.sub,.muted{color:var(--muted)}.sub{margin:0 0 12px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+.card .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.card .value{font-size:15px;font-weight:600}
+.card.ok{border-color:var(--ok)}.card.warn{border-color:var(--warn)}.card.bad{border-color:var(--bad)}.card.grey{border-color:#90a4ae}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:0}
+details.sec>summary{padding:10px 14px;cursor:pointer}details.sec>.body{padding:0 14px 12px}
+details.group{border-top:1px solid var(--line);margin-top:6px}details.group>summary{padding:6px 0;cursor:pointer}
+details.qa{border:1px solid var(--line);border-radius:6px;margin:6px 0;background:#fcfdfe}details.qa>summary{padding:6px 10px;cursor:pointer}details.qa>.body{padding:0 12px 8px}
+details.steps{margin:4px 0}details.steps>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--greybg);color:#37474f;vertical-align:1px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.item{border:1px solid var(--line);border-radius:8px;padding:6px 12px 10px;margin:10px 0;background:#fcfdfe}
+.rid{display:inline-block;background:#e3ecf5;color:#1f4f82;border-radius:4px;padding:0 6px;font-weight:700}
+.cites{font-size:13px}.removed{color:var(--bad);font-size:13px}
+.state{border-top:1px dashed var(--line);margin-top:8px;padding-top:2px}
+.scroll{overflow-x:auto}svg{max-width:100%;height:auto}svg.dd{max-width:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f3f6}
+td.ok{background:var(--okbg)}td.bad{background:var(--badbg)}td.warn{background:var(--warnbg)}td.grey{background:var(--greybg);color:var(--muted)}
+.bar{height:8px;background:#e1e6ea;border-radius:4px;margin-top:4px;min-width:100px}.bar .fill{height:8px;background:#3f86c9;border-radius:4px}
+pre{background:#eef1f4;border:1px solid var(--line);border-radius:6px;padding:8px 12px;overflow-x:auto}pre code{background:none;padding:0}
+ul.plain{margin:4px 0;padding-left:20px}ol.trace{padding-left:22px}.lead{font-size:16px}.qgroup{margin:10px 0}.q{font-weight:600}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0}.verdict .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:6px}
+table.scope{width:auto;min-width:420px}table.scope th{text-align:left;font-weight:600;background:#f6f8fa}table.scope tr.total th,table.scope tr.total td{border-top:2px solid var(--line);font-weight:600}
+.feature{border-top:1px dashed var(--line);margin-top:10px;padding-top:2px}.feature:first-child{border-top:0;margin-top:0}
+ul.new li{margin:4px 0}ul.open li{margin:8px 0}.foot{margin:18px 0 0;font-size:15px}
+@media (max-width:700px){main{padding:10px 8px}.card{min-width:100px}}
+
+.vh h1 a{color:inherit;text-decoration:none}
+.stack{margin:6px 0}.exm{margin:8px 0;font-size:15px}.exg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:4px}.exc{flex:1 1 220px;min-width:0}.exc small{color:var(--muted)}.exc p{margin:2px 0}
+section.sum .what,section.sum .why{margin:10px 0 0;font-size:16px;line-height:1.55;max-width:70em}
+.tile.vt{min-width:96px;padding:6px 12px}.tile.vt small{font-size:11px;text-transform:none;letter-spacing:0;opacity:.85}.tile.vt strong{font-size:16px;text-transform:none}.tile.vt .sz{font-size:12px}
+.chg{border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;margin:10px 0;background:#fcfdfe}.ch{font-weight:600;font-size:15px}.co{margin:4px 0 6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0}.corechip{display:inline-block;border:1px solid #b0c4d8;background:#eef4fa;border-radius:4px;padding:0 6px;font-size:12px}.corechip.sm{background:var(--greybg);border-color:var(--line)}
+details.also{margin:4px 0}details.also>summary{cursor:pointer;color:var(--muted);font-size:12px}
+details.fold{margin:6px 0}details.fold>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.ex{margin:6px 0}.exh{font-size:12px}.ex pre{margin:2px 0;font-size:12px;line-height:1.35;white-space:pre}.ex .l{display:block}.ex .l.add{background:#e6f4ec}.ex .l.del{background:#fbe4e2}
+ol.rf li,ul.terms li{margin:3px 0}
+.flow{margin:8px 0 14px}.flow .cap{font-weight:600;margin:0 0 4px}
+
+.badge.ok{background:var(--okbg)}.badge.bad{background:var(--badbg)}.badge.warn{background:var(--warnbg)}
+.count{display:inline-block;min-width:24px;text-align:center;border-radius:12px;padding:0 8px;font-size:14px;border:1px solid var(--line)}.count.bad{background:var(--badbg);border-color:var(--bad)}.count.ok{background:var(--okbg);border-color:var(--ok)}
+.allclear{margin:4px 0}section.vis .bugq h3{margin:12px 0 4px;font-size:15px;text-transform:none;letter-spacing:0;color:inherit}
+details.item{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fffdfb}details.item>summary{cursor:pointer;padding:8px 12px;font-weight:600}details.item>.body{padding:0 14px 12px}
+details.item .ititle{margin-right:8px}.ask{background:var(--greybg);border-radius:6px;padding:6px 10px}.k{margin:8px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.evid{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}.evid pre{margin:2px 0;padding:8px 10px;background:#0f1720;color:#e6edf3;border-radius:6px;font-size:12px;line-height:1.4;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.evid pre.out{background:#1b1b1b}.evid .quote{margin:6px 0;padding:6px 12px;border-left:3px solid #90a4ae;background:var(--greybg)}
+table.qat{width:100%;border-collapse:collapse;font-size:14px}table.qat th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+table.qat td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.qn{font-weight:600;min-width:200px}td.qa-a{color:#33414f}
+details.vis-fold>summary{cursor:pointer;list-style:none}details.vis-fold>summary h2{display:inline}
+
+section.vis{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px 14px 14px}
+section.vis>h2{display:block;margin:0 0 8px}section.vis h3{display:block;margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.tile{display:inline-flex;flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:44px;text-align:center;text-decoration:none;color:var(--ink);background:var(--greybg);font-size:13px}
+.tile small{font-size:10px;letter-spacing:.04em;opacity:.8}.tile strong{font-size:14px}
+.tile.ok{background:var(--okbg);border-color:var(--ok)}.tile.warn{background:var(--warnbg);border-color:var(--warn)}.tile.bad{background:var(--badbg);border-color:var(--bad)}.tile.grey{background:var(--greybg);border-color:#90a4ae}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--muted)}.key{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid #b0bec5}.sw.ok{background:var(--okbg);border-color:var(--ok)}.sw.warn{background:var(--warnbg);border-color:var(--warn)}.sw.bad{background:var(--badbg);border-color:var(--bad)}.sw.grey{background:var(--greybg)}.sw.dot{background:#1d2733;border-radius:50%}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.rcard{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;background:var(--greybg)}.rcard:target{outline:3px solid #1f4f82;outline-offset:1px;background:#fff}
+.rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.aid{font-weight:700}.rl{flex:1;min-width:0}
+.rb,.rk{display:inline-block;border-radius:3px;padding:0 5px;font-size:10px;font-weight:600;color:#1d2733;white-space:nowrap}
+.rb.risk,.rk.risk{background:#e8847b}.rb.compatibility,.rk.compatibility{background:#f0a35e}.rb.behavior,.rk.behavior{background:#f2d16b}.rb.surface,.rk.surface{background:#7fb2e0}
+.rlines{margin:4px 0 0}.re{margin:3px 0}.rcard .cites{font-size:11px}
+</style></head>
+<body><main>
+<header class="top vh"><h1><a href="https://github.com/apache/skywalking-banyandb/pull/1639">apache/skywalking-banyandb#1639</a> <span class="title">add the native record of a point too large for a frame</span></h1><p class="sub">Reviewed at <a href="https://github.com/apache/skywalking-banyandb/commit/a575167ff7951a519b331958a079311912b6fe7f">commit a575167</a>. The code, the places and the evidence are in the <a href="review-appendix.html">appendix</a>.</p></header>
+<section class="vis sum" id="summary"><h2>Summary</h2><div class="tiles"><span class="tile grey vt"><small>Kind</small><strong>New feature</strong></span><span class="tile ok vt"><small>Is it needed?</small><strong>needed</strong></span><span class="tile ok vt"><small>Matches its design?</small><strong>yes</strong></span><a class="tile ok vt" href="#open-items"><small>Open items for the author</small><strong>0</strong></a><span class="tile grey vt"><small>Size</small><strong>3 files</strong><span class="sz"><span class="plus">+1157</span> <span class="minus">−0</span></span></span><span class="tile warn vt"><small>GitHub checks</small><strong>27 of 48 passed</strong><span class="sz">21 pending</span></span></div><p class="why"><strong>The problem.</strong> Servers answering a query pass each other blocks of table rows, and each block is built whole in memory. A single huge row, such as one holding an 8 MB text, has no way to travel in smaller pieces.</p><div class="exm"><strong>Example.</strong> One row with an 8 MB text, sent in messages of at most 256 KB<div class="exg"><div class="exc"><small>You do</small><p>Send one row that has 50 small labels, each reading &quot;small&quot;, and one text of 8 MB. No message may be larger than 256 KB.</p></div><div class="exc"><small>You get</small><p>The row arrives in at most 34 messages. After the first one, the receiver already has the sort key and all 50 small labels.</p></div></div></div><p class="what"><strong>What the change does.</strong> One huge row can now be sent in small pieces and read while it arrives, although no query does so yet. The row begins with what is needed to put it in order: its sort key, time and origin. The column names follow, then the values one after another. Neither the sending nor the reading code makes a full copy of a large value. Damaged data stops the reading with an error.</p></section>
+<section class="vis" id="flows"><h2>How it works, as a picture</h2><div class="flow" id="F1"><div class="cap">Sending one huge row in small pieces</div><div class="scroll"><svg class="dd" role="img" aria-labelledby="dd1-title dd1-desc" style="width:100%;height:auto" viewBox="0 0 1200 584"><title id="dd1-title">Data flow: Sending one huge row in small pieces</title><desc id="dd1-desc">Data flow of Sending one huge row in small pieces: 5 stages and 5 flows, from One table row too large for a normal block to Receiving code: takes the parts of the row in order.</desc><defs><marker id="dd1-feature-f1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="dd1-feature-f1-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker></defs><rect width="1200" height="584" fill="#f5f5f5"/><rect x="0" y="20" width="1200" height="136" fill="rgba(45,49,66,0.018)"/><rect x="0" y="292" width="1200" height="136" fill="rgba(45,49,66,0.018)"/><g stroke="rgba(45,49,66,0.12)" stroke-width="0.8">
+<line x1="0" y1="20" x2="1200" y2="20"/>
+<line x1="0" y1="156" x2="1200" y2="156"/>
+<line x1="0" y1="292" x2="1200" y2="292"/>
+<line x1="0" y1="428" x2="1200" y2="428"/>
+<line x1="0" y1="564" x2="1200" y2="564"/>
+<line x1="104" y1="20" x2="104" y2="564"/>
+</g><g fill="#4f5d75" font-size="8" font-weight="500" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">
+<text x="52" y="91">SOURCE</text>
+<text x="52" y="227">PROCESS</text>
+<text x="52" y="363">TRANSPORT</text>
+<text x="52" y="499">SINK</text>
+</g><g fill="none" stroke="#4f5d75" stroke-width="1">
+<path d="M288 88 H408 Q416 88 416 96 V188" marker-end="url(#dd1-feature-f1-arrow)"/>
+<path d="M496 224 H616 Q624 224 624 232 V324" marker-end="url(#dd1-feature-f1-arrow)"/>
+<path d="M704 360 H824 Q832 360 832 352 V260" marker-end="url(#dd1-feature-f1-arrow)"/>
+<path d="M912 212 H1060 Q1068 212 1068 220 V460" marker-end="url(#dd1-feature-f1-arrow)"/>
+</g><path d="M912 236 H1004 Q1012 236 1012 244 V460" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#dd1-feature-f1-arrow-accent)"/><g fill="#f5f5f5">
+<rect x="424" y="124" width="144" height="14" rx="2"/>
+<rect x="632" y="248" width="104" height="38" rx="2"/>
+<rect x="840" y="300" width="148" height="14" rx="2"/>
+<rect x="1076" y="384" width="104" height="26" rx="2"/>
+<rect x="916" y="384" width="88" height="26" rx="2"/>
+</g><g fill="#4f5d75" font-size="9" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace">
+<text x="428" y="134">the row and its sort key</text>
+<text x="636" y="259">ordering details,</text>
+<text x="636" y="271">column names,</text>
+<text x="636" y="283">then values</text>
+<text x="844" y="310">the bytes of each message</text>
+<text x="1080" y="394">ordering details,</text>
+<text x="1080" y="406">before any value</text>
+</g><g fill="#bf4520" font-size="9" font-family="&#39;Geist Mono&#39;, ui-monospace, monospace" text-anchor="end">
+<text x="1000" y="394">each value,</text>
+<text x="1000" y="406">piece by piece</text>
+</g><rect x="128" y="52" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="128" y="52" width="160" height="72" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/><rect x="336" y="188" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="544" y="324" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="544" y="324" width="160" height="72" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/><rect x="752" y="188" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><rect x="960" y="460" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="960" y="460" width="160" height="72" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><g fill="#2d3142" font-size="12" font-weight="600" font-family="&#39;Geist&#39;, system-ui, sans-serif" text-anchor="middle">
+<text x="208" y="78">One table row too</text>
+<text x="208" y="92">large for a normal</text>
+<text x="208" y="106">block</text>
+<text x="416" y="214">Row writer: turns</text>
+<text x="416" y="228">the row into a run</text>
+<text x="416" y="242">of bytes</text>
+<text x="624" y="350">Splitter: cuts the</text>
+<text x="624" y="364">bytes into small</text>
+<text x="624" y="378">messages</text>
+<text x="832" y="214">Row reader: decodes</text>
+<text x="832" y="228">the bytes as they</text>
+<text x="832" y="242">arrive</text>
+<text x="1040" y="486">Receiving code:</text>
+<text x="1040" y="500">takes the parts of</text>
+<text x="1040" y="514">the row in order</text>
+</g></svg></div></div></section>
+<section class="vis" id="open-items"><h2>Open items for the author <span class="count ok">0</span></h2><p class="allclear"><span class="badge ok">Nothing open</span> The intake review found nothing the author has to settle.</p></section>
+<section class="vis" id="bug-check"><h2>Design check</h2><div class="bugq"><h3>Does the change match its design?</h3><p>Yes, for what it covers. A huge row is written with its ordering details first and its big values last, as the design asks. Sending, merging and the client format are left for later steps, which the design allows. <a href="review-appendix.html#q-D1">The answer and its evidence</a></p></div></section>
+<section class="vis" id="changes"><h2>The parts of the change</h2><div class="chg" id="W1"><div class="ch">One huge row can be sent in small pieces</div><p class="co">Rows could only be encoded as a whole block in memory; new code writes a single row bit by bit, so it can be split over many messages. <a href="review-appendix.html#change-W1">Its code</a></p></div><div class="chg" id="W2"><div class="ch">The receiver can use a huge row before all of it has arrived</div><p class="co">New reading code hands over the row&#39;s ordering details first, then each value piece by piece as the messages come in. <a href="review-appendix.html#change-W2">Its code</a></p></div><div class="chg" id="W3"><div class="ch">Reading a huge row takes little memory</div><p class="co">The new reader sets memory aside only for the row&#39;s ordering details and column names, and only as those bytes actually arrive. <a href="review-appendix.html#change-W3">Its code</a></p></div><div class="chg" id="W4"><div class="ch">Damaged or invalid rows are refused with an error</div><p class="co">The new code checks rows while writing and reading them, and stops with an error when data is cut short, too long or inconsistent. <a href="review-appendix.html#change-W4">Its code</a></p></div></section>
+<section class="vis" id="questions"><details class="vis-fold"><summary><h2>Questions and answers</h2> <span class="muted">10 questions, 10 answered (click to open)</span></summary><table class="qat"><thead><tr><th>Question</th><th>Result</th><th>Answer in brief</th><th></th></tr></thead><tbody><tr><td class="qn">Is this change needed?</td><td><span class="badge ok">needed</span></td><td class="qa-a">Yes. A single huge row is always sent between servers whole, ignoring the size limit, and nothing in the project can cut it up yet. This adds that missing piece, but users gain nothing until later work connects it.</td><td><a href="review-appendix.html#q-N1">details</a></td></tr><tr><td class="qn">Does the change match its design?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Yes, for what it covers. A huge row is written with its ordering details first and its big values last, as the design asks. Sending, merging and the client format are left for later steps, which the design allows.</td><td><a href="review-appendix.html#q-D1">details</a></td></tr><tr><td class="qn">What is this part for: “One huge row can be sent in small pieces”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">It lets a storage server send one very large row, such as one with an 8 MB text, in small pieces. The details used to sort rows go first, so the receiver can compare rows before the bulky values arrive.</td><td><a href="review-appendix.html#q-Q1">details</a></td></tr><tr><td class="qn">Does the project already have this: “One huge row can be sent in small pieces”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. The project can pack many rows into one block, and it can cut raw bytes into pieces. Nothing yet wrote one row in a layout that can be sent in pieces.</td><td><a href="review-appendix.html#q-Q2">details</a></td></tr><tr><td class="qn">What is this part for: “The receiver can use a huge row before all of it has arrived”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">It lets the server that merges results learn a huge row&#39;s time and sort position from its first bytes, then pass the bulky values along as they arrive instead of storing the whole row.</td><td><a href="review-appendix.html#q-Q3">details</a></td></tr><tr><td class="qn">Does the project already have this: “The receiver can use a huge row before all of it has arrived”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">No. Existing readers need a complete block before they report anything. A shared receiver can pass on pieces of bytes, but nothing yet turned those pieces back into the values of a row.</td><td><a href="review-appendix.html#q-Q4">details</a></td></tr><tr><td class="qn">What is this part for: “Reading a huge row takes little memory”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">It keeps memory use small and counted. The reader reserves space only for the few details it must keep, and only as they arrive. A false claim of a huge size cannot make it reserve that much.</td><td><a href="review-appendix.html#q-Q5">details</a></td></tr><tr><td class="qn">Does the project already have this: “Reading a huge row takes little memory”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">Yes, to a degree. The project already has a memory counter with a limit for each query, and this change uses it. Only the rule for growing with the bytes that really arrive is new.</td><td><a href="review-appendix.html#q-Q6">details</a></td></tr><tr><td class="qn">What is this part for: “Damaged or invalid rows are refused with an error”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">It makes bad data fail with a clear error. A row that is cut short, mixed with another, or wrongly described is refused, so nobody receives wrong numbers and the server does not crash.</td><td><a href="review-appendix.html#q-Q7">details</a></td></tr><tr><td class="qn">Does the project already have this: “Damaged or invalid rows are refused with an error”?</td><td><span class="badge ok">answered</span></td><td class="qa-a">To a degree. The project already checks blocks of small rows, column kinds and missing pieces. This change uses the column checks and adds checks for its new row layout, which the others cannot look inside.</td><td><a href="review-appendix.html#q-Q8">details</a></td></tr></tbody></table></details></section>
+
+</main></body></html>

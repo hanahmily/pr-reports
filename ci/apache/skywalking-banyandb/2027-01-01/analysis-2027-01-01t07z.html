@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2027-01-01T07Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2027-01-01T07Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-0eca559f2c77"><code>0eca559f2c77</code></a> build: Run plugin-sidecar ship gate</h3>
+<p>Owned by the repository. Root cause (unknown): The ship gate appears to have failed while `kind create cluster` was running kubeadm, before any BanyanDB pod was exercised. Why kubeadm failed is unknown, because the excerpt cuts off its error message; nothing seen shows a BanyanDB code or plugin defect, and &quot;Cleaning up orphan processes&quot; is only the job's last log line.</p>
+
+
+
+<p>Proposed change: First read the full job log for the kubeadm error above the stack trace. To make a recurrence diagnosable, have test/plugin-sidecar/run.sh create the cluster with `--retain`, run `kind export logs` on failure before deleting the cluster, and upload that directory as a workflow artifact. A single retry of cluster creation (delete, then create again) would be reasonable if the exported logs show a …</p>
+</section>
+</body></html>

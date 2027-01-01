@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>CI failures apache/skywalking-banyandb 2026-12-30</title></head><body>
+<h1>CI failures of apache/skywalking-banyandb, 2026-12-30 (UTC)</h1>
+<h2>Scans of the day</h2><ul><li><code>2026-12-30T00Z</code> ci-failure-scan 2026-12-30T00Z: quiet, 2 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T01Z</code> ci-failure-scan 2026-12-30T01Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T02Z</code> ci-failure-scan 2026-12-30T02Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T03Z</code> ci-failure-scan 2026-12-30T03Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T04Z</code> ci-failure-scan 2026-12-30T04Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T05Z</code> ci-failure-scan 2026-12-30T05Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T06Z</code> ci-failure-scan 2026-12-30T06Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T07Z</code> ci-failure-scan 2026-12-30T07Z: quiet, 0 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T08Z</code> ci-failure-scan 2026-12-30T08Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T09Z</code> ci-failure-scan 2026-12-30T09Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T10Z</code> ci-failure-scan 2026-12-30T10Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T11Z</code> ci-failure-scan 2026-12-30T11Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T12Z</code> ci-failure-scan 2026-12-30T12Z: quiet, 3 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T13Z</code> ci-failure-scan 2026-12-30T13Z: quiet (the listing was incomplete), 8 failing run(s) listed, none with a failed job in the window</li><li><code>2026-12-30T14Z</code> ci-failure-scan 2026-12-30T14Z: 4 failed job(s) in 3 cluster(s) (0 repository, 3 author-owned, 3 new, 0 recurring); INCOMPLETE: a bound cut the scan</li><li><code>2026-12-30T15Z</code> ci-failure-scan 2026-12-30T15Z: 2 failed job(s) in 2 cluster(s) (0 repository, 2 author-owned, 2 new, 0 recurring) (this scan; <a href="analysis-2026-12-30t15z.html">analysis</a>)</li></ul>
+<h2>This scan: 2026-12-30T15Z</h2>
+<ul><li>9 failing run(s) listed last updated before the window were not read for jobs</li></ul>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-614641adcf58"><code>614641adcf58</code></a> build: Check required job results</h3>
+<p>Owned by a pull request. Root cause (unknown): Not determined. The captured output is only the aggregate gate job, which reports that the `test-banyand` reusable workflow did not pass; it does not include the test lane, the failing test, a panic or a timeout.</p>
+<p><strong>Introduced by the pull request's own change?</strong> unknown: the analysis could not tell. Cannot tell. No test-level output was captured, and no changed-file list was provided. The head commit 3bc56a8259b0 happens to be readable in the local object store, and its diff against the base touches banyand/trace and banyand/internal/sidx, which the test-banyand Remainder lane would cover. That overlap means the change cannot be ruled out, but it does not show the change caused the failure. … (the pull request's changed files were not available)</p>
+
+
+<p>What the author should change: No code change can be recommended yet. Open run 52678742874 and read the log of the failed `Banyand Tests - Measure` or `Banyand Tests - Remainder` job, looking for the first failing spec, panic, race or ThreadSanitizer report, or timeout. If it is in banyand/trace or banyand/internal/sidx, reproduce it on the PR head and compare with the base. If it is outside the changed code and matches a runn…</p>
+</section>
+<section id="c-00aa2e5de6b4"><h3><code>00aa2e5de6b4</code> test: TestRoundtrip_MeasureSend</h3>
+<p>unknown, owner author (pull request run only (1 pull request)), 1 failure(s) in 1 run(s), new</p>
+<p>Signature: <code>Process completed with exit code 2.</code></p>
+<pre>--- FAIL: TestRoundtrip_MeasureSend (0.11s)
+=== RUN   TestBuildStreamTagFamilies_EntityAndColumn
+--- PASS: TestBuildStreamTagFamilies_EntityAndColumn (0.00s)
+=== RUN   TestSamplingDestinationRebuildsIndexesAcrossRoutingChanges
+=== RUN   TestSamplingDestinationRebuildsIndexesAcrossRoutingChanges/same-interval</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/52678742874/job/163204159086">Test Banyand / test-banyand (Remainder, ./banyand/..., --skip-package=/banyand/measure) / Banyand Tests - Remainder (UTC) (run 52678742874, attempt 4)</a></li></ul></section>
+<section id="c-614641adcf58"><h3><code>614641adcf58</code> build: Check required job results</h3>
+<p>unknown, owner author (pull request run only (1 pull request)), 1 failure(s) in 1 run(s), new</p>
+<p>Signature: <code>Required checks did not pass: test-banyand</code></p>
+<pre>##[error]Required checks did not pass: test-banyand
+##[error]Process completed with exit code 1.
+Cleaning up orphan processes</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/52678742874/job/163326145811">Continuous Integration (run 52678742874, attempt 4)</a></li></ul></section>
+</body></html>

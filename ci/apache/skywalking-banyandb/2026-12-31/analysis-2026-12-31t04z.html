@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2026-12-31T04Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2026-12-31T04Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-8fc214e0352f"><code>8fc214e0352f</code></a> build: Check required job results</h3>
+<p>Owned by the repository. Root cause (likely): The test-pkg gate most likely failed because of the timing-flaky TestPersister_MinIntervalWritesOnceItPassed. The persister stamps lastWrite before calling write, but the test stamps inside the writer, so a longer delay to the stamp on the earlier write than on the later one makes the measured gap slightly less than MinInterval.</p>
+
+
+
+<p>Proposed change: In Persister.apply, set lastWrite after write returns (still setting it when the write fails). The next deferred write then starts at least MinInterval after the previous writer call recorded its time, which makes the gap assertions in both MinInterval tests hold under scheduling jitter. This spaces writes from the end of the previous one. If that is not wanted, give the test's gap assertions a s…</p>
+</section>
+</body></html>

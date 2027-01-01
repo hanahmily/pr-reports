@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2026-12-31T02Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2026-12-31T02Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-ce8ecb83e264"><code>ce8ecb83e264</code></a> test: TestMeasureGrammarCoverageAudit</h3>
+<p>Owned by the repository. Root cause (established): #1593 (79bd4b3ec) added generic function-call syntax and refactored pkg/bydbql/grammar_expression.go, which TestMeasureGrammarCoverageAudit hashes, without updating the audited fingerprint last set in #1561 (7f9960c55). The test therefore fails on the grammar-drift alarm it is designed to raise.</p>
+
+
+
+<p>Proposed change: First audit QL coverage for the generic call syntax from #1593. Record it in the qlgen capability inventory (coverage_contract.go, with generator rules): for example, rejection witnesses for unknown, reserved or invalid function names, and a pending entry for successful scalar calls while the production catalog is empty. Add grammar_expression_call.go to the file list in writeExpressionGrammar, n…</p>
+</section>
+</body></html>
