@@ -1,10 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>CI failures apache/skywalking-banyandb 2027-01-02</title></head><body>
 <h1>CI failures of apache/skywalking-banyandb, 2027-01-02 (UTC)</h1>
-<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring) (this scan)</li></ul>
+<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring) (this scan; <a href="analysis-2027-01-02t01z.html">analysis</a>)</li></ul>
 <h2>This scan: 2027-01-02T01Z</h2>
 <ul><li>4 failing run(s) listed last updated before the window were not read for jobs</li></ul>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-d6ef330f351a"><code>d6ef330f351a</code></a> build: Dependency Review</h3>
+<p>Owned by a pull request (pull request #1671). Root cause (unverified): PR #1671 changes canopy/package-lock.json to add glob@14.0.9, which Dependency Review reports under two advisories (GHSA-ph72-6qx5-m2gq and GHSA-w4g8-mp59-hhc3). The base lockfile already holds glob@14.0.7, which the advisory ranges also cover, but the check only surfaced it when the PR changed the version.</p>
+<p><strong>Introduced by the pull request's own change?</strong> YES: the pull request's own change introduced it (a lead: it rests on the changed files and the code, not on the diff). The PR's lockfile change is what fails the check: it adds glob@14.0.9, which Dependency Review flags. The vulnerability itself is not new, since the base's glob@14.0.7 is also in the advisory ranges. It is not a flaky test or an infrastructure fault. I saw the changed file names and the job's dependency diff, not the PR's full diff.</p>
 
+<p>Open problems with the cause: claim 3: .github/workflows/dependency-review.yml has no line 23; claim 3: .github/workflows/dependency-review.yml:20 does not say &quot;This Action will scan dependency manifest files that change…&quot;</p>
+<p>What the author should change: In canopy/package.json, override glob to ^15.0.14 for the dependency that requires ^14.0.0, for example &quot;@fastify/static&quot;: { &quot;glob&quot;: &quot;^15.0.14&quot; }. Changing only the glob@^13 override would not reach it. Then regenerate canopy/package-lock.json, update the glob entries in canopy/LICENSE, and check that @fastify/static works with glob 15 and that glob 15 supports the project's Node version (24.6.0)…</p>
+</section>
 <section id="c-d6ef330f351a"><h3><code>d6ef330f351a</code> build: Dependency Review</h3>
 <p>unknown, owner author (pull request run only (1 pull request)), 1 failure(s) in 1 run(s), new</p>
 <p>Signature: <code>Dependency review detected vulnerable packages.</code></p>
