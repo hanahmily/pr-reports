@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2027-01-02T11Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2027-01-02T11Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-0e3a7d7e40fc"><code>0e3a7d7e40fc</code></a> timeout: TestE2E</h3>
+<p>Owned by the repository. Root cause (likely): Most likely a test race in the trace-pipeline e2e. RegisterSamplerRuntime returns once the group Update is accepted, without waiting for the data node to load the sampler, so the two-part merge can start with no sampler registered and run unfiltered. The drop-eligible trace then survives in the merged part and assertTraceAbsent times out after 30s.</p>
+
+
+
+<p>Proposed change: In test/cases/tracepipeline/ops.go, have applyPipelineConfig keep the ModRevision returned by the group Update and call SchemaBarrierService.AwaitRevisionApplied for it, asserting Applied, before returning. This covers register, update and remove. Confirm that the group handler (reconcilePipeline) has finished by the time the watermark advances. If it is not guaranteed, poll the sampler register/…</p>
+</section>
+<section>
+<h3><a href="#c-8d65a1503eef"><code>8d65a1503eef</code></a> build: Transfer CSV</h3>
+<p>Owned by the repository. Root cause (unknown): Unknown: Transfer CSV failed one verify case, but the excerpt does not show which case or why. The one lead is that log collection found no container for the source warm node data-warm1, which suggests it was stopped, had exited or was gone by cleanup; the evidence does not show which.</p>
+
+
+
+<p>Proposed change: No fix for the underlying failure can be proposed yet. First read the run's uploaded 'test-logs-Transfer CSV' artifact and the full job log to find the failing verify case and data-warm1's state and logs. To make a recurrence diagnosable: - In degraded.sh's exit trap, report a failed `docker start` instead of discarding it, and print the warm container's state and exit code. - Have the failure pa…</p>
+</section>
+</body></html>
