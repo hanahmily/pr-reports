@@ -1,31 +1,33 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>CI failures apache/skywalking-banyandb 2027-01-02</title></head><body>
 <h1>CI failures of apache/skywalking-banyandb, 2027-01-02 (UTC)</h1>
-<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T04Z</code> ci-failure-scan 2027-01-02T04Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 2 new, 1 recurring)</li><li><code>2027-01-02T05Z</code> ci-failure-scan 2027-01-02T05Z: quiet, 6 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T06Z</code> ci-failure-scan 2027-01-02T06Z: quiet, 4 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T07Z</code> ci-failure-scan 2027-01-02T07Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T08Z</code> ci-failure-scan 2027-01-02T08Z: 5 failed job(s) in 4 cluster(s) (4 repository, 0 author-owned, 3 new, 1 recurring)</li><li><code>2027-01-02T09Z</code> ci-failure-scan 2027-01-02T09Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 1 new, 2 recurring) (this scan)</li></ul>
-<h2>This scan: 2027-01-02T09Z</h2>
-<ul><li>5 failing run(s) listed last updated before the window were not read for jobs</li></ul>
+<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T04Z</code> ci-failure-scan 2027-01-02T04Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 2 new, 1 recurring)</li><li><code>2027-01-02T05Z</code> ci-failure-scan 2027-01-02T05Z: quiet, 6 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T06Z</code> ci-failure-scan 2027-01-02T06Z: quiet, 4 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T07Z</code> ci-failure-scan 2027-01-02T07Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T08Z</code> ci-failure-scan 2027-01-02T08Z: 5 failed job(s) in 4 cluster(s) (4 repository, 0 author-owned, 3 new, 1 recurring)</li><li><code>2027-01-02T09Z</code> ci-failure-scan 2027-01-02T09Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 1 new, 2 recurring)</li><li><code>2027-01-02T10Z</code> ci-failure-scan 2027-01-02T10Z: quiet, 9 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T11Z</code> ci-failure-scan 2027-01-02T11Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 0 new, 3 recurring) (this scan)</li></ul>
+<h2>This scan: 2027-01-02T11Z</h2>
+<ul><li>9 failing run(s) listed last updated before the window were not read for jobs</li></ul>
 
+<section id="c-0e3a7d7e40fc"><h3><code>0e3a7d7e40fc</code> timeout: TestE2E</h3>
+<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 1 earlier window(s), 2 failure(s), first 2027-01-02T08Z</p>
+<p>Signature: <code>Process completed with exit code 2.</code></p>
+<pre>  [FAIL] Trace Pipeline E2E when E2E_PHASE=lifecycle [It] registers, updates, removes, and fail-opens the sampler
+  /home/runner/work/skywalking-banyandb/skywalking-banyandb/test/e2e/tracepipeline/e2e_test.go:186
+Ran 1 of 2 Specs in 30.027 seconds
+FAIL! -- 0 Passed | 1 Failed | 0 Pending | 1 Skipped
+--- FAIL: TestE2E (30.03s)</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53289612503/job/165032240881">Test Trace Pipeline E2E / trace-pipeline-e2e (run 53289612503, attempt 1)</a></li></ul></section>
 <section id="c-40a95a1e1b98"><h3><code>40a95a1e1b98</code> build: Check required job results</h3>
-<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 2 earlier window(s), 2 failure(s), first 2027-01-01T15Z</p>
+<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 3 earlier window(s), 3 failure(s), first 2027-01-01T15Z</p>
 <p>Signature: <code>Required checks did not pass: e2e</code></p>
 <pre>##[error]Required checks did not pass: e2e
 ##[error]Process completed with exit code 1.
 Cleaning up orphan processes</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53276745243/job/165002774927">Continuous Integration (run 53276745243, attempt 1)</a></li></ul></section>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53285161003/job/165030630620">Continuous Integration (run 53285161003, attempt 1)</a></li></ul></section>
 <section id="c-8d65a1503eef"><h3><code>8d65a1503eef</code> build: Transfer CSV</h3>
-<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 1 earlier window(s), 1 failure(s), first 2027-01-01T15Z</p>
+<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 2 earlier window(s), 2 failure(s), first 2027-01-01T15Z</p>
 <p>Signature: <code>Cleaning up orphan processes</code></p>
 <pre>##[error]Process completed with exit code 1.
-##[end-action id=__apache_skywalking-infra-e2e.__run_3;outcome=failure;conclusion=failure;duration_ms=1026296]
+##[end-action id=__apache_skywalking-infra-e2e.__run_3;outcome=failure;conclusion=failure;duration_ms=1015427]
 ##[group]Run df -h
 df -h
 du -sh .</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53276745243/job/164991469921">E2E Tests / Transfer CSV (run 53276745243, attempt 1)</a></li></ul></section>
-<section id="c-9c37ffa5cfc3"><h3><code>9c37ffa5cfc3</code> build: Check required job results</h3>
-<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
-<p>Signature: <code>Required checks did not pass: test-trace-pipeline-e2e</code></p>
-<pre>##[error]Required checks did not pass: test-trace-pipeline-e2e
-##[error]Process completed with exit code 1.
-Cleaning up orphan processes</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53271615766/job/164988640316">Continuous Integration (run 53271615766, attempt 1)</a></li></ul></section>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53285161003/job/165018403372">E2E Tests / Transfer CSV (run 53285161003, attempt 1)</a></li></ul></section>
 </body></html>
