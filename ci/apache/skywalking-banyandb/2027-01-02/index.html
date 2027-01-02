@@ -1,39 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>CI failures apache/skywalking-banyandb 2027-01-02</title></head><body>
 <h1>CI failures of apache/skywalking-banyandb, 2027-01-02 (UTC)</h1>
-<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T04Z</code> ci-failure-scan 2027-01-02T04Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 2 new, 1 recurring) (this scan; <a href="analysis-2027-01-02t04z.html">analysis</a>)</li></ul>
-<h2>This scan: 2027-01-02T04Z</h2>
+<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T04Z</code> ci-failure-scan 2027-01-02T04Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 2 new, 1 recurring)</li><li><code>2027-01-02T05Z</code> ci-failure-scan 2027-01-02T05Z: quiet, 6 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T06Z</code> ci-failure-scan 2027-01-02T06Z: quiet, 4 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T07Z</code> ci-failure-scan 2027-01-02T07Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring) (this scan)</li></ul>
+<h2>This scan: 2027-01-02T07Z</h2>
 <ul><li>4 failing run(s) listed last updated before the window were not read for jobs</li></ul>
-<h2>Analysis</h2>
-<section>
-<h3><a href="#c-b721cdef0cc0"><code>b721cdef0cc0</code></a> build: Check required job results</h3>
-<p>Owned by the repository. Root cause (likely): The gate only reports that test-integration-distributed failed. The best explanation is a timing flake in TestDataExportPlan: its replica-equality check can run before both data nodes hold the same rows, because the liaison produces Top-N results asynchronously and syncs parts node by node, while the setup waits only for a minimum row count on each node.</p>
 
-
-
-<p>Proposed change: First check the job log's Gomega diff to confirm which catalog, group and shard differed between the nodes. Then, in the BeforeAll of the distributed data export spec, wait until the replicated groups have converged before exporting. Per-node row counts should be equal and stay unchanged for longer than the sync and Top-N flush delays, ideally with the liaison reporting no unsynced parts. Equal c…</p>
-</section>
-<section id="c-614641adcf58"><h3><code>614641adcf58</code> build: Check required job results</h3>
-<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 3 earlier window(s), 3 failure(s), first 2026-12-30T15Z</p>
-<p>Signature: <code>Required checks did not pass: test-banyand</code></p>
-<pre>##[error]Required checks did not pass: test-banyand
-##[error]Process completed with exit code 1.
-Cleaning up orphan processes</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53242534418/job/164894375277">Continuous Integration (run 53242534418, attempt 1)</a></li></ul></section>
-<section id="c-b721cdef0cc0"><h3><code>b721cdef0cc0</code> build: Check required job results</h3>
-<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
-<p>Signature: <code>Required checks did not pass: test-integration-distributed</code></p>
-<pre>##[error]Required checks did not pass: test-integration-distributed
-##[error]Process completed with exit code 1.
-Cleaning up orphan processes</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53246775974/job/164908684399">Continuous Integration (run 53246775974, attempt 1)</a></li></ul></section>
-<section id="c-fb351c0dfe42"><h3><code>fb351c0dfe42</code> test: TestDataExportPlan</h3>
+<section id="c-f1e5ba37432b"><h3><code>f1e5ba37432b</code> test: TestStreamStream</h3>
 <p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
 <p>Signature: <code>Process completed with exit code 2.</code></p>
-<pre>  [FAIL] Data export on a cluster CSV export [It] exports every data node into its own subtree holding exactly the written rows
-  /home/runner/work/skywalking-banyandb/skywalking-banyandb/test/integration/distributed/data_export/export_test.go:149
-Ran 1 of 22 Specs in 13.273 seconds
-FAIL! -- 0 Passed | 1 Failed | 0 Pending | 21 Skipped
---- FAIL: TestDataExportPlan (13.27s)</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53246775974/job/164896808853">Test Integration Distributed / test-integration-distributed (UTC, Remainder) / Integration Distributed - Remainder (UTC) (run 53246775974, attempt 1)</a></li></ul></section>
+<pre>  [FAIL] Streaming Streams (distributed) [It] write mixed
+  /home/runner/work/skywalking-banyandb/skywalking-banyandb/test/cases/stream/stream.go:255
+Ran 51 of 304 Specs in 149.348 seconds
+FAIL! -- 50 Passed | 1 Failed | 0 Pending | 253 Skipped
+--- FAIL: TestStreamStream (149.37s)</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53266924051/job/164959539817">Test Integration Distributed / test-integration-distributed (UTC, Streaming) / Integration Distributed - Streaming (UTC) (run 53266924051, attempt 1)</a></li></ul></section>
 </body></html>
