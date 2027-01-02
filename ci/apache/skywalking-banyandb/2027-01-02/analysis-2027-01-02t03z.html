@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CI failure analysis apache/skywalking-banyandb 2027-01-02T03Z</title></head><body>
+<h1>CI failure analysis of apache/skywalking-banyandb, 2027-01-02T03Z</h1>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-bcd85cb3e789"><code>bcd85cb3e789</code></a> test: TestPub</h3>
+<p>Owned by the repository. Root cause (likely): The spec &quot;should broadcast messages to nodes with empty selector&quot; broadcasts right after registering two nodes, without checking that both are active. Most likely one node failed its single 2-second registration health check and was moved to the evict queue, so Broadcast targeted only the other node and returned no error; the log does not show why that check failed.</p>
+
+
+
+<p>Proposed change: In the empty-selector spec, after both OnAddOrUpdate calls, wait with gomega.Eventually until p.connMgr.ActiveCount() equals 2, using flags.EventuallyTimeout, before calling Broadcast. An evicted node is retried after a backoff of about one second, so the wait lets it recover. Apply the same wait to the other Broadcast specs that assume two active nodes. No product code change is indicated. To co…</p>
+</section>
+</body></html>

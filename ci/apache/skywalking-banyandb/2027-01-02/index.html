@@ -1,10 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>CI failures apache/skywalking-banyandb 2027-01-02</title></head><body>
 <h1>CI failures of apache/skywalking-banyandb, 2027-01-02 (UTC)</h1>
-<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring) (this scan)</li></ul>
+<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring) (this scan; <a href="analysis-2027-01-02t03z.html">analysis</a>)</li></ul>
 <h2>This scan: 2027-01-02T03Z</h2>
 <ul><li>5 failing run(s) listed last updated before the window were not read for jobs</li></ul>
+<h2>Analysis</h2>
+<section>
+<h3><a href="#c-bcd85cb3e789"><code>bcd85cb3e789</code></a> test: TestPub</h3>
+<p>Owned by the repository. Root cause (likely): The spec &quot;should broadcast messages to nodes with empty selector&quot; broadcasts right after registering two nodes, without checking that both are active. Most likely one node failed its single 2-second registration health check and was moved to the evict queue, so Broadcast targeted only the other node and returned no error; the log does not show why that check failed.</p>
 
+
+
+<p>Proposed change: In the empty-selector spec, after both OnAddOrUpdate calls, wait with gomega.Eventually until p.connMgr.ActiveCount() equals 2, using flags.EventuallyTimeout, before calling Broadcast. An evicted node is retried after a backoff of about one second, so the wait lets it recover. Apply the same wait to the other Broadcast specs that assume two active nodes. No product code change is indicated. To co…</p>
+</section>
 <section id="c-bcd85cb3e789"><h3><code>bcd85cb3e789</code> test: TestPub</h3>
 <p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
 <p>Signature: <code>Process completed with exit code 2.</code></p>
