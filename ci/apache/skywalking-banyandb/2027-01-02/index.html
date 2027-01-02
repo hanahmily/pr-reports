@@ -1,25 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>CI failures apache/skywalking-banyandb 2027-01-02</title></head><body>
 <h1>CI failures of apache/skywalking-banyandb, 2027-01-02 (UTC)</h1>
-<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring) (this scan; <a href="analysis-2027-01-02t03z.html">analysis</a>)</li></ul>
-<h2>This scan: 2027-01-02T03Z</h2>
-<ul><li>5 failing run(s) listed last updated before the window were not read for jobs</li></ul>
-<h2>Analysis</h2>
-<section>
-<h3><a href="#c-bcd85cb3e789"><code>bcd85cb3e789</code></a> test: TestPub</h3>
-<p>Owned by the repository. Root cause (likely): The spec &quot;should broadcast messages to nodes with empty selector&quot; broadcasts right after registering two nodes, without checking that both are active. Most likely one node failed its single 2-second registration health check and was moved to the evict queue, so Broadcast targeted only the other node and returned no error; the log does not show why that check failed.</p>
+<h2>Scans of the day</h2><ul><li><code>2027-01-02T00Z</code> ci-failure-scan 2027-01-02T00Z: quiet, 7 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T01Z</code> ci-failure-scan 2027-01-02T01Z: 1 failed job(s) in 1 cluster(s) (0 repository, 1 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T02Z</code> ci-failure-scan 2027-01-02T02Z: quiet, 5 failing run(s) listed, none with a failed job in the window</li><li><code>2027-01-02T03Z</code> ci-failure-scan 2027-01-02T03Z: 1 failed job(s) in 1 cluster(s) (1 repository, 0 author-owned, 1 new, 0 recurring)</li><li><code>2027-01-02T04Z</code> ci-failure-scan 2027-01-02T04Z: 3 failed job(s) in 3 cluster(s) (3 repository, 0 author-owned, 2 new, 1 recurring) (this scan)</li></ul>
+<h2>This scan: 2027-01-02T04Z</h2>
+<ul><li>4 failing run(s) listed last updated before the window were not read for jobs</li></ul>
 
-
-
-<p>Proposed change: In the empty-selector spec, after both OnAddOrUpdate calls, wait with gomega.Eventually until p.connMgr.ActiveCount() equals 2, using flags.EventuallyTimeout, before calling Broadcast. An evicted node is retried after a backoff of about one second, so the wait lets it recover. Apply the same wait to the other Broadcast specs that assume two active nodes. No product code change is indicated. To co…</p>
-</section>
-<section id="c-bcd85cb3e789"><h3><code>bcd85cb3e789</code> test: TestPub</h3>
+<section id="c-614641adcf58"><h3><code>614641adcf58</code> build: Check required job results</h3>
+<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), recurring: 3 earlier window(s), 3 failure(s), first 2026-12-30T15Z</p>
+<p>Signature: <code>Required checks did not pass: test-banyand</code></p>
+<pre>##[error]Required checks did not pass: test-banyand
+##[error]Process completed with exit code 1.
+Cleaning up orphan processes</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53242534418/job/164894375277">Continuous Integration (run 53242534418, attempt 1)</a></li></ul></section>
+<section id="c-b721cdef0cc0"><h3><code>b721cdef0cc0</code> build: Check required job results</h3>
+<p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
+<p>Signature: <code>Required checks did not pass: test-integration-distributed</code></p>
+<pre>##[error]Required checks did not pass: test-integration-distributed
+##[error]Process completed with exit code 1.
+Cleaning up orphan processes</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53246775974/job/164908684399">Continuous Integration (run 53246775974, attempt 1)</a></li></ul></section>
+<section id="c-fb351c0dfe42"><h3><code>fb351c0dfe42</code> test: TestDataExportPlan</h3>
 <p>unknown, owner repo (base run), 1 failure(s) in 1 run(s), new</p>
 <p>Signature: <code>Process completed with exit code 2.</code></p>
-<pre>  [FAIL] Publish and Broadcast Broadcast [It] should broadcast messages to nodes with empty selector
-  /home/runner/work/skywalking-banyandb/skywalking-banyandb/banyand/queue/pub/pub_test.go:435
-Ran 18 of 23 Specs in 34.443 seconds
-FAIL! -- 17 Passed | 1 Failed | 0 Pending | 5 Skipped
---- FAIL: TestPub (34.44s)</pre>
-<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53242534418/job/164882665574">Test Banyand / test-banyand (Remainder, ./banyand/..., --skip-package=/banyand/measure) / Banyand Tests - Remainder (UTC) (run 53242534418, attempt 1)</a></li></ul></section>
+<pre>  [FAIL] Data export on a cluster CSV export [It] exports every data node into its own subtree holding exactly the written rows
+  /home/runner/work/skywalking-banyandb/skywalking-banyandb/test/integration/distributed/data_export/export_test.go:149
+Ran 1 of 22 Specs in 13.273 seconds
+FAIL! -- 0 Passed | 1 Failed | 0 Pending | 21 Skipped
+--- FAIL: TestDataExportPlan (13.27s)</pre>
+<ul><li><a href="https://github.com/apache/skywalking-banyandb/actions/runs/53246775974/job/164896808853">Test Integration Distributed / test-integration-distributed (UTC, Remainder) / Integration Distributed - Remainder (UTC) (run 53246775974, attempt 1)</a></li></ul></section>
 </body></html>
